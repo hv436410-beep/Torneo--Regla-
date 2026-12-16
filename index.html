@@ -361,7 +361,87 @@ tr.q td:first-child{box-shadow:inset 3px 0 #9bcf39}
 .admin .lvx>.ad{display:block;padding:0 13px 13px}
 @keyframes lbPulse{50%{box-shadow:0 0 0 7px rgba(255,82,101,0)}}
 @media(max-width:380px){.live-board{padding:15px 11px 12px}.lb-scoreline{gap:4px}.lb-center{min-width:98px}.lb-crest{width:48px;height:48px;border-radius:14px}.lb-timeouts{font-size:8px}}
-\n</style></head>
+\n
+/* Identidad visual renovada: futsal, energía y contraste */
+:root{--bg:#f1f3f7;--ink:#171b26;--navy:#202633;--deep:#10141d;--or:#ff791f;--blue:#2478ed;--red:#e33b4b;--muted:#697386;--line:#dce1ea}
+html,body{background:#f1f3f7;color:#171b26}
+body{background:linear-gradient(180deg,#e9edf4 0,#f7f8fb 360px,#f1f3f7 100%)}
+header{background:radial-gradient(ellipse at 85% 10%,rgba(36,120,237,.38),transparent 36%),linear-gradient(120deg,#10141d 0%,#202633 58%,#30394b 100%);border-bottom:5px solid var(--or)}
+header p{color:#d5ddeb}
+nav{background:#10141d;border-bottom:1px solid #343d50;box-shadow:0 8px 22px rgba(16,20,29,.14)}
+nav button{color:#aab4c6}
+nav button.on{color:#fff;background:rgba(255,121,31,.13);box-shadow:inset 0 -3px var(--or)}
+nav button:hover{background:rgba(36,120,237,.15);color:#fff}
+nav button.lvt{color:#ff7884}
+.box{border:1px solid #e0e5ed;border-left:4px solid var(--blue);box-shadow:0 8px 24px rgba(22,31,48,.07);border-radius:14px}
+.box.adm{border-left-color:var(--or);background:#fffaf5}
+.box h3,.gt,details summary{color:#202b40}
+.box h3:before{background:linear-gradient(180deg,var(--or),var(--red))}
+tr.q td{background:#fff2e8}
+tr.q td:first-child{box-shadow:inset 3px 0 var(--or)}
+td b{color:#202b40}
+.sc{background:#202633;color:#fff}
+.lv{color:var(--red)}
+.lvx{background:radial-gradient(ellipse at 50% -25%,rgba(36,120,237,.42),transparent 58%),linear-gradient(135deg,#10141d 0%,#202b40 58%,#111722 100%)!important;border-color:#34435c!important}
+.lb-score{color:#ff9b4a}.lb-period{color:#9fc5ff}
+.lb-clock{background:#080b11;border:1px solid #3c4c67}
+.lb-meta,.lb-stats small{color:#b6c7e2}
+.lb-stats{border-color:#43516a;background:rgba(7,11,18,.32)}
+.lb-stats span{color:#dce6f6}.lb-timeouts{color:#bdcbe0}.lb-timeouts b{color:#ffb27c}
+.lvx .sc{background:var(--or);color:#171b26}.lvx .ln b{color:#ff9b4a}
+.lvx .live-console{background:linear-gradient(180deg,#f8faff,#edf2fa);border-color:#d9e2f0}
+.lc-head{border-color:#dce4f0}.lc-head b{color:#202b40}.lc-head small{color:#697386}
+.lc-live-dot{background:#fff0f1;color:#bd2939}
+.lc-live-dot:before{background:#e33b4b;box-shadow:0 0 0 3px #ffd8dc}
+.lc-group{border-color:#dce4f0}.lc-title{color:#65738a}
+.lvx .live-console .b{border-color:#d9e2f0;color:#202b40;background:#fff}
+.lvx .live-console .b.lc-goal{background:var(--or);border-color:var(--or);color:#171b26}
+.lvx .live-console .b.lc-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.lvx .live-console .b.lc-secondary{background:#e8f1ff;border-color:#cbdfff;color:#1d5eb8}
+.lvx .live-console .b.lc-yellow{background:#fff5d7;border-color:#f3dc91;color:#705000}
+.lvx .live-console .b.lc-red{background:#fff0f1;border-color:#f3c4c9;color:#b32d3c}
+.lvx .live-console .b.lc-finish{background:#202633;border-color:#202633;color:#fff}
+.b{background:var(--blue);color:#fff}.b.y{background:var(--or);color:#171b26}.bnr{background:var(--red)}
+#toast{background:#171d29;border-left-color:var(--or)}
+#pnl{background:#10141d;border-top-color:var(--or)}#pnl small{color:#b6c7e2}
+.spb{border-color:#dce2eb}.spi{background:#f5f8fd;border-color:#dbe3f0;color:#26344d}
+.home-hero{background:radial-gradient(circle at 90% 0%,rgba(36,120,237,.45),transparent 35%),linear-gradient(125deg,#10141d 0%,#202b40 65%,#30394b 100%)}
+.home-kicker{color:#ffad75}.home-stats b{color:#ffad75}.home-live-dot{color:var(--red)}
+.home-rank{background:#e8f1ff;color:#1d5eb8}
+.home-sponsor{border-color:#dce2eb}.home-sponsor-head strong{color:#26344d}
+.home-sponsor-head span,.home-sponsor-count{color:#697386}
+.home-sponsor-stage{background:linear-gradient(135deg,#e9eef7,#fff)}
+.home-sponsor-placeholder{background:linear-gradient(135deg,#10141d,#263b5d)}
+.home-sponsor-placeholder small{color:#ffb27c}.home-sponsor-foot{background:#f4f6fa}
+.home-sponsor-name{color:#26344d}.home-sponsor-controls button{border-color:#dbe3f0;color:#1d5eb8}
+.menu-trigger{background:#ffffff18;border-color:#ffffff55}
+.drawer-head{color:#202b40}.drawer-close{background:#edf1f7;color:#202b40}
+.drawer-action{border-color:#dce3ed;background:#f5f7fb;color:#26344d}
+.drawer-action.primary{background:#202633;border-color:#202633;color:#fff}
+.market-price{color:#1d67c5}
+button,.b{transition:filter .18s ease,transform .18s ease,box-shadow .18s ease}
+button:active,.b:active{filter:brightness(.94)}
+:focus-visible{outline:3px solid rgba(255,121,31,.55);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+.draw-overlay{position:fixed;inset:0;z-index:9999;background:#101522ed;display:flex;align-items:center;justify-content:center;padding:16px}.draw-panel{width:min(560px,100%);max-height:90vh;overflow:auto;background:#202a3b;color:#fff;border:2px solid #f07819;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0009}.draw-panel h2{text-align:center;color:#ff9a36;margin:4px 0 8px}.draw-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.draw-group{background:#151d2b;border-radius:12px;padding:12px;min-height:100px}.draw-group h3{margin:0 0 8px;color:#77b8ff}.draw-team{padding:7px 8px;margin:5px 0;background:#303c50;border-radius:8px;animation:drawIn .25s ease-out}.draw-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}@keyframes drawIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Panel de administración: contraste y orden */
+.box.adm{background:#fff!important;border:1px solid #cfdcd3;padding:16px}
+.box.adm .ag{margin-top:14px}
+.box.adm h4{margin:0 0 8px;font-size:14px;color:#4c6155}
+.box.adm .agr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.box.adm .ab{min-height:48px;padding:10px;border:1px solid #b9ccbf;border-radius:12px;background:#f1f6f2;color:#10251b;font:700 13px/1.25 var(--bd);cursor:pointer}
+.box.adm .ab:last-child:nth-child(odd){grid-column:1/-1}
+.box.adm .ab.main{grid-column:1/-1;background:#174c34;border-color:#174c34;color:#fff}
+.box.adm .ab.main~.ab:last-child:nth-child(odd){grid-column:auto}
+.box.adm .ab.danger{background:#fff;border-color:#b3261e;color:#b3261e}
+.box.adm .ab:active{transform:scale(.97)}
+.box.adm .b{background:#174c34;color:#fff}
+.box.adm .b.y{background:#b8ef52;color:#10251b}
+#tournamentBar{display:none!important}
+</style></head>
 <body>
 <header><button class="menu-trigger" onclick="toggleMenu(true)" aria-label="Abrir menú">☰</button><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="8" width="384" height="114"/><line x1="200" y1="8" x2="200" y2="122"/><circle cx="200" cy="65" r="28"/><path d="M8 35a30 30 0 0 1 0 60M392 35a30 30 0 0 0 0 60"/></svg><div id="lg"></div><h1>Torneo de Regla</h1><p>Torneo Jhonnet Stalin · Futsal en vivo</p></header>
 <div id="drawerShade" class="drawer-shade" onclick="if(event.target===this)toggleMenu(false)"><aside class="drawer" aria-label="Menú principal"><div class="drawer-head"><span>MENÚ PRINCIPAL</span><button class="drawer-close" onclick="toggleMenu(false)" aria-label="Cerrar menú">×</button></div><button class="drawer-action primary" onclick="menuAdmin()"><span class="di">🔐</span><span id="menuAdminLabel">Entrar como administrador</span></button><button class="drawer-action" onclick="menuCreateTournament()"><span class="di">🏆</span><span>Crear y gestionar otros torneos</span></button><button class="drawer-action" onclick="menuLineups()"><span class="di">📋</span><span>Alineaciones antes de los partidos</span></button></aside></div>
@@ -521,7 +601,7 @@ function draw(){
   const mal=document.getElementById("menuAdminLabel");if(mal)mal.textContent=admin?"Salir de administrador":"Entrar como administrador";
   if(admin){
     const sponsorAdmin=Object.entries(D.patro||{});
-    h+=`<div class="box adm"><b>Panel de administración</b><br><button class="b" onclick="addEq()">Agregar equipo</button><button class="b y" onclick="calendario()">Generar calendario</button><button class="b" onclick="jornada()">Cargar resultados de la jornada</button><button class="b" onclick="addVarios()">Agregar varios equipos</button><button class="b" onclick="addP()">Agregar partido</button><button class="b" onclick="addS()">Agregar patrocinador</button><button class="b" onclick="pickImg('logo',200)">Logo del torneo</button><button class="b y" onclick="deshacer()">Deshacer último cambio</button><button class="b" onclick="respaldo()">Copia de seguridad</button><button class="b" onclick="restaurar()">Restaurar copia</button><button class="b y" onclick="reiniciar()">Reiniciar torneo</button>${sponsorAdmin.length?`<div class="admin-sponsors"><b>Gestionar patrocinadores</b>${sponsorAdmin.map(([id,x])=>`<div class="m"><div>${x.n}</div><span><button class="b" onclick="pickSp('${id}')">Foto</button><button class="b y" onclick="delSp('${id}')">Borrar</button></span></div>`).join('')}</div>`:''}</div>`;
+    h+=`<div class="box adm"><b>Panel de administración</b><div class="ag"><h4>Partidos</h4><div class="agr"><button class="ab main" onclick="jornada()">Cargar resultados de la jornada</button><button class="ab " onclick="addP()">Agregar partido</button><button class="ab " onclick="calendario()">Generar calendario</button></div></div><div class="ag"><h4>Equipos</h4><div class="agr"><button class="ab " onclick="addEq()">Agregar equipo</button><button class="ab " onclick="addVarios()">Agregar varios equipos</button><button class="ab " onclick="addVariosSorteo()">Agregar equipos para sorteo</button><button class="ab " onclick="sortearGrupos()">🎲 Sortear grupos A y B</button></div></div><div class="ag"><h4>Imagen</h4><div class="agr"><button class="ab " onclick="addS()">Agregar patrocinador</button><button class="ab " onclick="pickImg('logo',200)">Logo del torneo</button></div></div><div class="ag"><h4>Seguridad</h4><div class="agr"><button class="ab " onclick="deshacer()">Deshacer último cambio</button><button class="ab " onclick="respaldo()">Copia de seguridad</button><button class="ab " onclick="restaurar()">Restaurar copia</button><button class="ab danger" onclick="reiniciar()">Reiniciar torneo</button></div></div>${sponsorAdmin.length?`<div class="admin-sponsors"><b>Gestionar patrocinadores</b>${sponsorAdmin.map(([id,x])=>`<div class="m"><div>${x.n}</div><span><button class="b" onclick="pickSp('${id}')">Foto</button><button class="b y" onclick="delSp('${id}')">Borrar</button></span></div>`).join('')}</div>`:''}</div>`;
   }
 
   if(tab=="inicio"){
@@ -932,6 +1012,55 @@ async function addVarios(){
     alert("Listo: "+N.length+" equipos agregados al grupo "+g+" con sus partidos.");
   }catch(e){alert("No se pudieron guardar todos los equipos. Revisa la conexión y mira cuáles quedaron en la pestaña de equipos.");await load()}
 }
+async function addVariosSorteo(){
+  if(!user){alert("Solo el administrador puede registrar equipos.");return}
+  if(Object.keys(D.partidos||{}).length){alert("Este torneo ya tiene partidos. Para proteger el calendario y los resultados, no se pueden registrar equipos para un nuevo sorteo aquí.");return}
+  const N=L(q("Nombres de los equipos, separados por coma\nEj: Leones, Tigres, Águilas"));if(!N.length)return;
+  const existentes=new Set(Object.values(D.equipos).map(e=>(e.n||"").trim().toLowerCase()));
+  const nuevos=N.filter(n=>!existentes.has(n.trim().toLowerCase()));
+  if(!nuevos.length){alert("Esos equipos ya están registrados.");return}
+  try{
+    for(const n of nuevos)await api("POST",P("equipos"),{n,g:"PENDIENTE"});
+    await load();
+    alert("Se registraron "+nuevos.length+" equipos sin grupo. Ahora pulsa ‘Sortear grupos A y B’ para hacer el sorteo.");
+  }catch(e){alert("No se pudieron guardar todos los equipos. Revisa la conexión y vuelve a cargar la página.");await load()}
+}
+async function sortearGrupos(){
+  if(!user){alert("Solo el administrador puede realizar el sorteo.");return}
+  const equipos=Object.entries(D.equipos||{});
+  if(equipos.length<2){alert("Primero registra al menos dos equipos.");return}
+  if(Object.keys(D.partidos||{}).length){alert("Sorteo bloqueado: ya existen partidos o resultados. Así protegemos el calendario y las estadísticas.");return}
+  const mezcla=[...equipos];
+  for(let i=mezcla.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mezcla[i],mezcla[j]]=[mezcla[j],mezcla[i]]}
+  const grupos={A:[],B:[]};
+  mezcla.forEach(([id,e],i)=>grupos[i%2===0?"A":"B"].push({id,n:e.n||"Equipo"}));
+  const overlay=document.createElement("div");overlay.className="draw-overlay";
+  overlay.innerHTML='<div class="draw-panel"><h2>🎲 Sorteo de grupos</h2><p style="text-align:center;color:#cbd5e1">Los equipos se van revelando al azar.</p><div class="draw-columns"><div class="draw-group"><h3>GRUPO A</h3><div id="drawA"></div></div><div class="draw-group"><h3>GRUPO B</h3><div id="drawB"></div></div></div><div id="drawStatus" style="text-align:center;margin-top:12px;color:#ffbd78">Preparando el sorteo…</div><div class="draw-actions" id="drawActions"></div></div>';
+  document.body.appendChild(overlay);
+  const espera=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  for(let i=0;i<mezcla.length;i++){
+    const e=mezcla[i],g=i%2===0?"A":"B",dest=overlay.querySelector(g==="A"?"#drawA":"#drawB");
+    const item=document.createElement("div");item.className="draw-team";item.textContent=e[1].n||"Equipo";dest.appendChild(item);
+    overlay.querySelector("#drawStatus").textContent="Equipo "+(i+1)+" de "+mezcla.length+" · Grupo "+g;
+    await espera(450);
+  }
+  overlay.querySelector("#drawStatus").textContent="Sorteo terminado. Revisa los grupos antes de guardarlos.";
+  overlay.querySelector("#drawActions").innerHTML='<button class="b" id="drawCancel">Cancelar</button><button class="b y" id="drawConfirm">Confirmar y guardar grupos</button>';
+  const confirmado=await new Promise(resolve=>{
+    overlay.querySelector("#drawCancel").onclick=()=>resolve(false);
+    overlay.querySelector("#drawConfirm").onclick=()=>resolve(true);
+  });
+  overlay.remove();if(!confirmado)return;
+  try{
+    const cambios={};grupos.A.forEach(e=>cambios[e.id]={...D.equipos[e.id],g:"A"});grupos.B.forEach(e=>cambios[e.id]={...D.equipos[e.id],g:"B"});
+    await api("PATCH",P("equipos"),cambios);
+    await load();
+    const idsA=Object.entries(D.equipos).filter(([,e])=>e.g==="A").map(([id])=>id);
+    const idsB=Object.entries(D.equipos).filter(([,e])=>e.g==="B").map(([id])=>id);
+    await faltantes("A",idsA);await faltantes("B",idsB);await load();
+    alert("¡Sorteo guardado! Los equipos quedaron repartidos y se generaron los enfrentamientos de cada grupo.");
+  }catch(e){alert("No se pudo completar el sorteo. Comprueba la conexión y vuelve a cargar la página.");await load()}
+}
 async function reiniciar(){
   const o=q("Reiniciar torneo\n1 = Borrar equipos, partidos y resultados (conserva reglas, patrocinadores y logo)\n2 = Borrar absolutamente todo\n\nEscribe 1 o 2","1");
   if(o!="1"&&o!="2")return;
@@ -1100,7 +1229,8 @@ function wa(){
   const t="Torneo Regla\n"+(j.length?"Últimos resultados:\n"+j.join("\n"):"Sigue los resultados en vivo en la página del torneo.");
   open("https://wa.me/?text="+encodeURIComponent(t));
 }
-draw();initTournaments();
+draw();load();initTournaments();
+setTimeout(()=>{if(!loaded)app.innerHTML='<p class="n">La conexión está tardando. Activa la VPN o cambia de red.</p><p class="n"><button class="b y" onclick="location.reload()">Reintentar</button></p>'},8000);
 setInterval(()=>{if(loaded&&Object.keys(D.patro||{}).length>1)rot(1)},5000);
 function tick(){setTimeout(()=>load().finally(tick),Object.values(D.partidos).some(p=>p.e=="v")?3000:12000)}
 tick();

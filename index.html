@@ -441,6 +441,10 @@ button:active,.b:active{filter:brightness(.94)}
 .box.adm .b{background:#174c34;color:#fff}
 .box.adm .b.y{background:#b8ef52;color:#10251b}
 #tournamentBar{display:none!important}
+.xc{border-bottom:1px solid #dce8df;padding-bottom:8px}
+.xg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.xg .ab{min-height:44px;border:1px solid #b9ccbf;border-radius:10px;background:#f1f6f2;color:#10251b;font:700 13px var(--bd)}
+.xg .ab.main2{background:#174c34;border-color:#174c34;color:#fff}
 </style></head>
 <body>
 <header><button class="menu-trigger" onclick="toggleMenu(true)" aria-label="Abrir menú">☰</button><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="8" width="384" height="114"/><line x1="200" y1="8" x2="200" y2="122"/><circle cx="200" cy="65" r="28"/><path d="M8 35a30 30 0 0 1 0 60M392 35a30 30 0 0 0 0 60"/></svg><div id="lg"></div><h1>Torneo de Regla</h1><p>Torneo Jhonnet Stalin · Futsal en vivo</p></header>
@@ -588,7 +592,7 @@ function draw(){
   const heading=document.querySelector("header h1");if(heading)heading.textContent=title;
   document.title=(Object.values(D.partidos).some(p=>p.e=="v")?"● En vivo · ":"")+title;
   renderTournamentBar();
-  const nv=Object.values(D.partidos).filter(p=>p.e=="v").length;
+  const nv=Object.values(D.partidos).filter(p=>p.e=="v").length+vivosX();
   const tabs=[["inicio","Inicio"],["vivo",nv?"● En vivo":"En vivo"],["tabla","Tabla"],["part","Partidos"],["gol","Goleadores"],["eq2","Equipos y plantillas"],["jug","Jugadores"],["llaves","Llaves"],["not","Noticias"],["mercado","Mercado de fichajes"],["reg","Reglas y sanciones"]];
   nav.innerHTML=tabs.map(([k,t])=>`<button class="${k==tab?"on":""}${k=="vivo"&&nv?" lvt":""}" onclick="go('${k}')">${t}</button>`).join("");
   lg.innerHTML=imgs.logo?`<img class="logo" src="${imgs.logo}">`:"";
@@ -601,7 +605,7 @@ function draw(){
   const mal=document.getElementById("menuAdminLabel");if(mal)mal.textContent=admin?"Salir de administrador":"Entrar como administrador";
   if(admin){
     const sponsorAdmin=Object.entries(D.patro||{});
-    h+=`<div class="box adm"><b>Panel de administración</b><div class="ag"><h4>Partidos</h4><div class="agr"><button class="ab main" onclick="jornada()">Cargar resultados de la jornada</button><button class="ab " onclick="addP()">Agregar partido</button><button class="ab " onclick="calendario()">Generar calendario</button></div></div><div class="ag"><h4>Equipos</h4><div class="agr"><button class="ab " onclick="addEq()">Agregar equipo</button><button class="ab " onclick="addVarios()">Agregar varios equipos</button><button class="ab " onclick="addVariosSorteo()">Agregar equipos para sorteo</button><button class="ab " onclick="sortearGrupos()">🎲 Sortear grupos A y B</button></div></div><div class="ag"><h4>Imagen</h4><div class="agr"><button class="ab " onclick="addS()">Agregar patrocinador</button><button class="ab " onclick="pickImg('logo',200)">Logo del torneo</button></div></div><div class="ag"><h4>Seguridad</h4><div class="agr"><button class="ab " onclick="deshacer()">Deshacer último cambio</button><button class="ab " onclick="respaldo()">Copia de seguridad</button><button class="ab " onclick="restaurar()">Restaurar copia</button><button class="ab danger" onclick="reiniciar()">Reiniciar torneo</button></div></div>${sponsorAdmin.length?`<div class="admin-sponsors"><b>Gestionar patrocinadores</b>${sponsorAdmin.map(([id,x])=>`<div class="m"><div>${x.n}</div><span><button class="b" onclick="pickSp('${id}')">Foto</button><button class="b y" onclick="delSp('${id}')">Borrar</button></span></div>`).join('')}</div>`:''}</div>`;
+    h+=`<div class="box adm"><b>Panel de administración</b><div class="ag"><h4>Partidos</h4><div class="agr"><button class="ab main" onclick="jornada()">Cargar resultados de la jornada</button><button class="ab " onclick="addP()">Agregar partido</button><button class="ab" onclick="addX()">Amistoso o cruce</button><button class="ab " onclick="calendario()">Generar calendario</button></div></div><div class="ag"><h4>Equipos</h4><div class="agr"><button class="ab " onclick="addEq()">Agregar equipo</button><button class="ab " onclick="addVarios()">Agregar varios equipos</button><button class="ab " onclick="addVariosSorteo()">Agregar equipos para sorteo</button><button class="ab " onclick="sortearGrupos()">🎲 Sortear grupos A y B</button></div></div><div class="ag"><h4>Imagen</h4><div class="agr"><button class="ab " onclick="addS()">Agregar patrocinador</button><button class="ab " onclick="pickImg('logo',200)">Logo del torneo</button></div></div><div class="ag"><h4>Seguridad</h4><div class="agr"><button class="ab " onclick="deshacer()">Deshacer último cambio</button><button class="ab " onclick="respaldo()">Copia de seguridad</button><button class="ab " onclick="restaurar()">Restaurar copia</button><button class="ab danger" onclick="reiniciar()">Reiniciar torneo</button></div></div>${sponsorAdmin.length?`<div class="admin-sponsors"><b>Gestionar patrocinadores</b>${sponsorAdmin.map(([id,x])=>`<div class="m"><div>${x.n}</div><span><button class="b" onclick="pickSp('${id}')">Foto</button><button class="b y" onclick="delSp('${id}')">Borrar</button></span></div>`).join('')}</div>`:''}</div>`;
   }
 
   if(tab=="inicio"){
@@ -619,7 +623,7 @@ function draw(){
   }
   if(tab=="vivo"){
     const E=Object.entries(D.partidos),V=E.filter(([,p])=>p.e=="v"),N=E.filter(([,p])=>p.gl==null).sort((a,b)=>(a[1].o??1e9)-(b[1].o??1e9)).slice(0,3);
-    h+=V.map(([i,p])=>mw(i,p)).join("")||`<div class="box"><p class="n">No hay partidos en vivo ahora.</p></div>`;
+    h+=V.map(([i,p])=>mw(i,p)).join("")||(vivosX()?"":`<div class="box"><p class="n">No hay partidos en vivo ahora.</p></div>`);
     h+=`<div class="box"><h3>Siguientes partidos</h3>${N.map(([i,p])=>mw(i,p)).join("")||`<p class="n">No hay partidos programados</p>`}</div>`;
   }
   if(tab=="tabla"){
@@ -691,6 +695,8 @@ function draw(){
     const a=tabla("A"),b=tabla("B");
     h+=`<div class="box"><h3>Cruces de los clasificados</h3>${[[0,3],[1,2],[2,1],[3,0]].map(([i,j])=>`<div class="m"><div>${a[i]?.n||"?"} vs ${b[j]?.n||"?"}<small>${i+1}A contra ${j+1}B</small></div></div>`).join("")}</div><p class="n">Las semifinales y la final las define el organizador.</p>`;
   }
+  if(tab=="inicio"||tab=="part")h+=otros();
+  if(tab=="vivo")h+=otros(true);
   app.innerHTML=h;
 
   foot.innerHTML=`<button class="b" onclick="wa()">Compartir en WhatsApp</button>`;
@@ -1222,6 +1228,41 @@ async function jornada(){
   try{await api("PATCH",P("partidos"),U);await load();alert("Listo: "+c+" resultados guardados. La tabla, los goleadores y las tarjetas ya se actualizaron.")}
   catch(e){alert("No se pudo guardar. Revisa la conexión o entra otra vez como administrador.")}
 }
+function addX(){
+  const t=(q("Título (ej. Amistoso, Cruces)","Amistoso")||"").trim();if(!t)return;
+  const l=(q("Equipo local")||"").trim();if(!l)return;
+  const v=(q("Equipo visitante")||"").trim();if(!v)return;
+  const f=q("Fecha (ej. 20 dic)");if(f===null)return;
+  const h=q("Hora (ej. 4:00 pm)");if(h===null)return;
+  W("POST","extras",{t,l,v,f,h});
+}
+const vivosX=()=>Object.values(D.extras||{}).filter(x=>x.e=="v").length;
+const patX=(id,u)=>W("PATCH","extras/"+id,u);
+function iniX(id){if(confirm("¿Iniciar el partido en vivo?"))patX(id,{e:"v",gl:0,gv:0,per:1,run:false,base:0,fl:0,fv:0,al:0,av:0,rl:0,rv:0,m:null})}
+function sumX(id,k,d){const x=D.extras[id];x[k]=Math.max(0,(x[k]||0)+d);patX(id,{[k]:x[k]});draw()}
+function relX(id){const x=D.extras[id];patX(id,x.run?{run:false,base:el(x)}:{run:true,ts:Date.now()})}
+function medX(id){if(confirm("¿Pasar al 2.º tiempo? Reinicia reloj y faltas."))patX(id,{per:2,run:false,base:0,fl:0,fv:0})}
+function durX(id){const v=q("Minutos por tiempo (de 10 a 25)",D.extras[id].dur||20);if(v===null)return;const n=+v;if(!(n>=10&&n<=25)){alert("Escribe un número entre 10 y 25.");return}patX(id,{dur:Math.round(n)})}
+function finX(id){if(confirm("¿Terminar el partido?"))patX(id,{e:"f",run:false})}
+function resX(id){
+  const x=D.extras[id],m=q(x.l+" vs "+x.v+"\nMarcador (ej. 2-1)",x.gl!=null?x.gl+"-"+x.gv:"");
+  if(m===null)return;const g=m.match(/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/);
+  if(!g){alert("Escribe el marcador así: 2-1");return}
+  patX(id,{gl:+g[1],gv:+g[2],e:"f",run:false,m:null});
+}
+function filaX(id,x){
+  const on=x.e=="v",L=escAttr(x.l),V=escAttr(x.v);
+  const B=(t,a,c="")=>`<button class="ab ${c}" onclick="${a}">${t}</button>`;
+  const lado=(s,n)=>B("⚽ Gol "+n,`sumX('${id}','g${s}',1)`,"main2")+B("− Gol "+n,`sumX('${id}','g${s}',-1)`)+B("＋ Falta "+n,`sumX('${id}','f${s}',1)`)+B("− Falta "+n,`sumX('${id}','f${s}',-1)`)+B("🟨 "+n,`sumX('${id}','a${s}',1)`)+B("🟥 "+n,`sumX('${id}','r${s}',1)`);
+  const info=on||x.e=="f"?`<small>Faltas ${x.fl||0} - ${x.fv||0} · 🟨 ${x.al||0} - ${x.av||0} · 🟥 ${x.rl||0} - ${x.rv||0}</small>`:"";
+  let h=`<div class="xc"><div class="m"><div><small>${escAttr(x.t)}${on?' · <span class="lv">● EN VIVO</span>':""}</small>${L} vs ${V}<small>${escAttr([x.f,x.h].filter(Boolean).join(" · "))}</small>${info}${on?`<small><b data-cx="${id}">${clk(x)}</b> · ${x.per==2?"2.º":"1.er"} tiempo</small>`:""}</div><span class="sc">${x.gl!=null?x.gl+" - "+(x.gv??0):escAttr(x.m||"vs")}</span></div>`;
+  if(user)h+=on?`<div class="xg">${lado("l",L)}</div><div class="xg">${lado("v",V)}</div><div class="xg">${B(x.run?"Pausar reloj":"Iniciar reloj",`relX('${id}')`,"main2")}${x.per!=2?B("2.º tiempo",`medX('${id}')`):""}${B(`Duración: ${x.dur||20} min`,`durX('${id}')`)}${B("Terminar partido",`finX('${id}')`)}</div>`:`<div class="xg">${x.e!="f"?B("Iniciar en vivo",`iniX('${id}')`,"main2"):""}${x.e!="f"?B(`Duración: ${x.dur||20} min`,`durX('${id}')`):""}${B("Resultado",`resX('${id}')`)}${B("Borrar",`del('extras','${id}')`)}</div>`;
+  return h+"</div>";
+}
+function otros(solo){
+  const E=Object.entries(D.extras||{}).filter(([,x])=>!solo||x.e=="v");if(!E.length)return"";
+  return`<div class="box"><h3>Amistosos y cruces</h3>${E.map(([i,x])=>filaX(i,x)).join("")}</div>`;
+}
 function addS(){const n=q("Nombre del patrocinador");if(n)W("POST","patro",{n})}
 function del(k,id){if(confirm("¿Borrar? No se puede deshacer."))W("DELETE",k+"/"+id)}
 function wa(){
@@ -1232,8 +1273,9 @@ function wa(){
 draw();load();initTournaments();
 setTimeout(()=>{if(!loaded)app.innerHTML='<p class="n">La conexión está tardando. Activa la VPN o cambia de red.</p><p class="n"><button class="b y" onclick="location.reload()">Reintentar</button></p>'},8000);
 setInterval(()=>{if(loaded&&Object.keys(D.patro||{}).length>1)rot(1)},5000);
-function tick(){setTimeout(()=>load().finally(tick),Object.values(D.partidos).some(p=>p.e=="v")?3000:12000)}
+function tick(){setTimeout(()=>load().finally(tick),Object.values(D.partidos).some(p=>p.e=="v")||vivosX()?3000:12000)}
 tick();
+setInterval(()=>document.querySelectorAll("[data-cx]").forEach(e=>{const x=(D.extras||{})[e.dataset.cx];if(x)e.textContent=clk(x)}),1000);
 setInterval(()=>document.querySelectorAll("[data-ck]").forEach(e=>{const p=D.partidos[e.dataset.ck];if(p)e.textContent=clk(p)}),1000);
 </script>
 </body></html>

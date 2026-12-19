@@ -493,7 +493,7 @@ nav button.on{color:#ffe16a;box-shadow:inset 0 -3px #ff7a1a;background:rgba(255,
 .x-match-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px;padding:19px 12px 17px;background:linear-gradient(145deg,#0b1d3b,#173f70);color:#fff}
 .x-match-team{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}.x-match-crest{display:grid;place-items:center;width:58px;height:58px;border:1px solid #ffffff30;border-radius:17px;background:#ffffff16;overflow:hidden}.x-match-crest img{width:100%;height:100%;object-fit:contain}.x-match-crest span{font-size:27px}.x-match-team>b{font-size:clamp(11px,3vw,14px);font-weight:900;overflow-wrap:anywhere}
 .x-match-center{text-align:center;min-width:105px}.x-match-score{font:950 clamp(40px,11vw,55px)/1 system-ui;color:#ffe16a;white-space:nowrap}.x-match-score i{font-style:normal;color:#a9bfdf;padding:0 3px}.x-match-vs{font:950 29px system-ui;color:#ffe16a}.x-match-clock{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:9px;background:#06152d;color:#fff;font:900 20px system-ui;font-variant-numeric:tabular-nums}.x-match-center>small{display:block;margin-top:5px;color:#c6d6ee;font-size:8px;font-weight:900;letter-spacing:.7px}.x-match-date,.x-match-status{margin-top:9px;color:#d5e2f5;font-size:10px;font-weight:800}.x-match-meta{padding:10px 13px;background:#f7f9fc;color:#66758a;font-size:11px;font-weight:700}
-.x-live-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#dfe7f1;border-top:1px solid #dfe7f1}.x-live-stats>div{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px;background:#f7f9fc}.x-live-stats small{font-size:8px;font-weight:900;color:#718096}.x-live-stats b{font-size:12px;color:#172b49}.x-live-stats span{font-size:9px;color:#6a7890;max-width:35%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.x-match-events{padding:12px 14px}.x-match-events>b{display:block;margin-bottom:7px;color:#65748b;font-size:9px;letter-spacing:1px}.x-live-event{display:flex;align-items:center;gap:7px;padding:7px 0;border-top:1px solid #edf0f5;font-size:11px}.x-live-event>span{font-size:15px}.x-live-event>b{color:#1c2c45}.x-live-event small{margin-left:auto;color:#758198;text-align:right}.x-match-card .xg{padding:0 12px 12px}.x-match-card .share-match{margin:10px 12px 12px}.x-match-finished .x-match-scoreboard{background:linear-gradient(145deg,#102b4e,#245b78)}
+.x-live-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#dfe7f1;border-top:1px solid #dfe7f1}.x-live-stats>div{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:10px;background:#f7f9fc}.x-live-stats small{font-size:8px;font-weight:900;color:#718096}.x-live-stats b{font-size:12px;color:#172b49}.x-live-stats span{font-size:9px;color:#6a7890;max-width:35%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.x-match-events{padding:12px 14px}.x-match-events>b{display:block;margin-bottom:7px;color:#65748b;font-size:9px;letter-spacing:1px}.x-live-event{display:flex;align-items:center;gap:7px;padding:7px 0;border-top:1px solid #edf0f5;font-size:11px}.x-live-event>span{font-size:15px}.x-live-event>b{color:#1c2c45}.x-live-event small{margin-left:auto;color:#758198;text-align:right}.x-match-card .xg{padding:0 12px 12px}.live-admin-controls{display:block!important}.live-admin-controls .xg-section{margin:10px 0;padding:11px;border:1px solid #dce5ef;border-radius:13px;background:#f8faff}.live-admin-controls .xg-section>b{display:block;margin:0 0 8px;color:#52647d;font-size:10px;font-weight:950;letter-spacing:1px}.live-admin-controls .xg-section>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.live-admin-controls .xg-section>small{display:block;margin-top:7px;color:#65748b;font-size:10px;font-weight:700}.live-admin-controls .ab{min-height:43px;padding:8px 6px;font-size:11px}.live-admin-controls .ab.main2{background:#174b83;border-color:#174b83;color:#fff}.live-admin-controls .xg-section:nth-child(3) .ab{background:#fff7d9;border-color:#eedc9b;color:#6f5600}.live-admin-controls .xg-section:nth-child(4) .ab{background:#fff0f0;border-color:#efc5c5;color:#a52d35}.x-match-card .share-match{margin:10px 12px 12px}.x-match-finished .x-match-scoreboard{background:linear-gradient(145deg,#102b4e,#245b78)}
 @media(max-width:370px){.x-match-scoreboard{padding:16px 8px;gap:3px}.x-match-center{min-width:90px}.x-match-crest{width:48px;height:48px}.x-match-team>b{font-size:10px}.x-live-stats>div{flex-wrap:wrap}}
 
 </style></head>
@@ -1574,11 +1574,30 @@ function iniX(id){if(confirm("¿Iniciar el partido en vivo?"))patX(id,{e:"v",gl:
 function sumX(id,k,d){
   const x=D.extras[id],value=Math.max(0,(x[k]||0)+d),u={[k]:value};
   if(k==="gl"||k==="gv"){const side=k==="gl"?"L":"V",arr=[...(x["g"+side]||[])];if(d<0)arr.pop();u["g"+side]=arr;}
-  if(k==="al"||k==="av"||k==="rl"||k==="rv")return;
+  if(["al","av","rl","rv"].includes(k)){if(d<0){corrTarjetaX(id,k);return}return;}
   patX(id,u);
 }
+function corrTarjetaX(id,k){
+  const x=D.extras[id],side=k.endsWith("l")?"l":"v",type=k.startsWith("a")?"am":"roja",arr=[...(x[k]||[])];
+  if(!arr.length){alert("No hay tarjetas de ese tipo para corregir.");return}
+  const nombre=q("Escribe el nombre del jugador cuya tarjeta deseas quitar:\n"+arr.join(", "),arr[arr.length-1]);
+  if(nombre===null||!nombre.trim())return;
+  let i=-1;for(let n=arr.length-1;n>=0;n--)if(arr[n].toLowerCase()===nombre.trim().toLowerCase()){i=n;break}
+  if(i<0){alert("No se encontró ese jugador en las tarjetas registradas.");return}
+  if(!confirm("¿Quitar la tarjeta de "+arr[i]+"?"))return;
+  const removed=arr.splice(i,1)[0],ev=[...(x.ev||[])];
+  for(let n=ev.length-1;n>=0;n--)if(ev[n].t===type&&ev[n].s===side&&(ev[n].j||"").toLowerCase()===removed.toLowerCase()){ev.splice(n,1);break}
+  const countKey=side==="l"?(type==="am"?"al":"rl"):(type==="am"?"av":"rv");
+  patX(id,{[k]:arr,[countKey]:Math.max(0,(x[countKey]||0)-1),ev});
+}
+function timeoutX(id,side){
+  const x=D.extras[id],per=x.per||1,k=(side==="l"?"ml":"mv")+per;
+  if(x[k]){alert("Ese equipo ya utilizó su tiempo muerto en este período.");return}
+  if(!confirm("¿Solicitar tiempo muerto para "+(side==="l"?x.l:x.v)+"? El reloj se pausará."))return;
+  patX(id,{[k]:1,run:false,base:el(x)});
+}
 function relX(id){const x=D.extras[id];patX(id,x.run?{run:false,base:el(x)}:{run:true,ts:Date.now()})}
-function medX(id){if(confirm("¿Pasar al 2.º tiempo? Reinicia reloj y faltas."))patX(id,{per:2,run:false,base:0,fl:0,fv:0})}
+function medX(id){if(confirm("¿Pasar al 2.º tiempo? Reinicia reloj, faltas y disponibilidad de tiempos muertos."))patX(id,{per:2,run:false,base:0,fl:0,fv:0,ml2:0,mv2:0})}
 function durX(id){const v=q("Minutos por tiempo (de 10 a 25)",D.extras[id].dur||20);if(v===null)return;const n=+v;if(!(n>=10&&n<=25)){alert("Escribe un número entre 10 y 25.");return}patX(id,{dur:Math.round(n)})}
 function finX(id){if(confirm("¿Terminar el partido?"))patX(id,{e:"f",run:false})}
 function resX(id){
@@ -1627,7 +1646,14 @@ function filaX(id,x){
     ${on||fin?stats:""}${events?`<div class="x-match-events"><b>ACONTECIMIENTOS DEL PARTIDO</b>${events}</div>`:""}
     ${!on&&!fin&&meta?`<div class="x-match-meta">${meta}</div>`:""}`;
   if(fin)h+=`<button class="b share-match" onclick="compartirFichaExtra('${id}')">📲 Compartir resultado en PNG</button>`;
-  if(user)h+=on?`<div class="xg">${B("⚽ Gol · "+L,`evtX('${id}','gol','l')`,"main2")}${B("⚽ Gol · "+V,`evtX('${id}','gol','v')`,"main2")}${B("＋ Falta · "+L,`sumX('${id}','fl',1)`)}${B("＋ Falta · "+V,`sumX('${id}','fv',1)`)}${B("🟨 Amarilla · "+L,`evtX('${id}','am','l')`)}${B("🟨 Amarilla · "+V,`evtX('${id}','am','v')`)}${B("🟥 Roja · "+L,`evtX('${id}','roja','l')}`)}${B("🟥 Roja · "+V,`evtX('${id}','roja','v')}`)}${B(x.run?"Ⅱ Pausar reloj":"▶ Iniciar reloj",`relX('${id}')`,"main2")}${x.per!=2?B("Pasar al 2.º tiempo",`medX('${id}')`):""}${B(`Duración: ${x.dur||20} min`,`durX('${id}')`)}${B("Finalizar partido",`finX('${id}')`)}</div>`:`<div class="xg">${!fin?B("▶ Iniciar partido en vivo",`iniX('${id}')`,"main2"):B("Editar resultado",`resX('${id}')`)}${!fin?B(`Duración: ${x.dur||20} min`,`durX('${id}')`):""}${B("Borrar",`del('extras','${id}')`)}</div>`;
+  if(user)h+=on?`<div class="xg live-admin-controls">
+    <div class="xg-section"><b>⚽ MARCADOR</b><div>${B("⚽ Gol · "+L,`evtX('${id}','gol','l')`,"main2")}${B("⚽ Gol · "+V,`evtX('${id}','gol','v')`,"main2")}</div></div>
+    <div class="xg-section"><b>🚩 FALTAS</b><div>${B("＋ Falta · "+L,`sumX('${id}','fl',1)`)}${B("＋ Falta · "+V,`sumX('${id}','fv',1)`)}${B("− Restar · "+L,`sumX('${id}','fl',-1)`)}${B("− Restar · "+V,`sumX('${id}','fv',-1)`)}</div></div>
+    <div class="xg-section"><b>🟨 TARJETAS AMARILLAS</b><div>${B("＋ Amarilla · "+L,`evtX('${id}','am','l')`)}${B("＋ Amarilla · "+V,`evtX('${id}','am','v')`)}${B("− Quitar amarilla · "+L,`sumX('${id}','al',-1)`)}${B("− Quitar amarilla · "+V,`sumX('${id}','av',-1)`)}</div></div>
+    <div class="xg-section"><b>🟥 TARJETAS ROJAS</b><div>${B("＋ Roja · "+L,`evtX('${id}','roja','l')}`)}${B("＋ Roja · "+V,`evtX('${id}','roja','v')}`)}${B("− Quitar roja · "+L,`sumX('${id}','rl',-1)`)}${B("− Quitar roja · "+V,`sumX('${id}','rv',-1)`)}</div></div>
+    <div class="xg-section"><b>⏱ TIEMPOS MUERTOS</b><div>${B("Tiempo muerto · "+L,`timeoutX('${id}','l')`)}${B("Tiempo muerto · "+V,`timeoutX('${id}','v')`)}</div><small>${L}: ${(x["ml"+(x.per||1)]?"Usado":"Disponible")} · ${V}: ${(x["mv"+(x.per||1)]?"Usado":"Disponible")}</small></div>
+    <div class="xg-section"><b>⏱ RELOJ Y PARTIDO</b><div>${B(x.run?"Ⅱ Pausar reloj":"▶ Iniciar reloj",`relX('${id}')`,"main2")}${x.per!=2?B("Pasar al 2.º tiempo",`medX('${id}')`):""}${B(`Duración: ${x.dur||20} min`,`durX('${id}')`)}${B("Finalizar partido",`finX('${id}')`)}</div></div>
+  </div>`:`<div class="xg">${!fin?B("▶ Iniciar partido en vivo",`iniX('${id}')`,"main2"):B("Editar resultado",`resX('${id}')`)}${!fin?B(`Duración: ${x.dur||20} min`,`durX('${id}')`):""}${B("Borrar",`del('extras','${id}')`)}</div>`;
   return h+`</article>`;
 }
 function compartirFichaExtra(id){

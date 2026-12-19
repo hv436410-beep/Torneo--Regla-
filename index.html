@@ -535,7 +535,7 @@ async function switchTournament(id){
 }
 function groupNames(){
   const cfg=D.cfg||{},n=Math.max(1,Math.min(8,Number(cfg.grupos)||2));
-  if(cfg.formato==="liga")return ["LIGA"];
+  if(cfg.formato==="liga"||cfg.formato==="champions")return ["LIGA"];
   return Array.from({length:n},(_,i)=>String.fromCharCode(65+i));
 }
 function currentGroup(){
@@ -545,63 +545,49 @@ function currentGroup(){
 async function configurarFormato(){
   if(!user){alert("Solo el administrador puede cambiar el formato.");return}
   if(Object.keys(D.partidos||{}).length){alert("Para proteger resultados y calendario, el formato solo se puede cambiar antes de crear partidos.");return}
-  const tipo=(q("Formato:\\n1 = Liga todos contra todos\\n2 = Varios grupos",D.cfg.formato==="liga"?"1":"2")||"").trim();
-  if(tipo!=="1"&&tipo!=="2")return;
+  const tipo=(q("Formato:\n1 = Liga todos contra todos\n2 = Varios grupos\n3 = Champions (liguilla + 8 clasificados)",D.cfg.formato==="champions"?"3":D.cfg.formato==="liga"?"1":"2")||"").trim();
+  if(!["1","2","3"].includes(tipo))return;
+  if(tipo==="3"){
+    const cfg={...(D.cfg||{}),formato:"champions",grupos:1,clasificados:8,fase:"eliminatoria",partidosEquipo:8,partidosDia:4};
+    try{await api("PATCH",P("cfg"),cfg);const cambios={};Object.entries(D.equipos||{}).forEach(([id,e])=>cambios[id]={...e,g:"LIGA"});if(Object.keys(cambios).length)await api("PATCH",P("equipos"),cambios);await load();alert("Formato Champions configurado: 8 partidos por equipo y clasificación de los ocho primeros. Agrega todos los equipos y genera el calendario.");}catch(e){alert("No se pudo guardar el formato Champions. Revisa la conexión.")}
+    return;
+  }
   const cfg={...(D.cfg||{}),formato:tipo==="1"?"liga":"grupos"};
-  const fase=(q("Fase final:\\n1 = Eliminación directa\\n2 = Sin eliminatorias",cfg.fase==="ninguna"?"2":"1")||"1").trim();
+  const fase=(q("Fase final:\n1 = Eliminación directa\n2 = Sin eliminatorias",cfg.fase==="ninguna"?"2":"1")||"").trim();
   if(fase!=="1"&&fase!=="2")return;
   cfg.fase=fase==="1"?"eliminatoria":"ninguna";
   if(cfg.formato==="liga"){
     cfg.grupos=1;cfg.clasificados=+(q("¿Cuántos equipos clasifican a la fase final? (2 a 16)",String(cfg.clasificados||4))||4);
     if(!Number.isInteger(cfg.clasificados)||cfg.clasificados<2||cfg.clasificados>16){alert("Clasificados no válido.");return}
-    await W("PATCH","cfg",cfg);
-    const cambios={};Object.entries(D.equipos||{}).forEach(([id,e])=>cambios[id]={...e,g:"LIGA"});
-    if(Object.keys(cambios).length)await api("PATCH",P("equipos"),cambios);
-    await load();return;
+    await W("PATCH","cfg",cfg);const cambios={};Object.entries(D.equipos||{}).forEach(([id,e])=>cambios[id]={...e,g:"LIGA"});if(Object.keys(cambios).length)await api("PATCH",P("equipos"),cambios);await load();return;
   }
-  const ng=+(q("¿Cuántos grupos? (2 a 8)",String(cfg.grupos||2))||2);
-  const cl=+(q("¿Cuántos clasifican por grupo? (1 a 8)",String(cfg.clasificados||2))||2);
+  const ng=+(q("¿Cuántos grupos? (2 a 8)",String(cfg.grupos||2))||2),cl=+(q("¿Cuántos clasifican por grupo? (1 a 8)",String(cfg.clasificados||2))||2);
   if(!Number.isInteger(ng)||ng<2||ng>8||!Number.isInteger(cl)||cl<1||cl>8){alert("Configuración no válida.");return}
-  cfg.grupos=ng;cfg.clasificados=cl;
-  await W("PATCH","cfg",cfg);
-  const gs=groupNames(),cambios={};Object.entries(D.equipos||{}).forEach(([id,e],i)=>cambios[id]={...e,g:gs[i%gs.length]});
-  if(Object.keys(cambios).length)await api("PATCH",P("equipos"),cambios);
-  await load();alert("Formato guardado. Los equipos se repartieron entre los grupos configurados.");
+  cfg.grupos=ng;cfg.clasificados=cl;await W("PATCH","cfg",cfg);
+  const gs=groupNames(),cambios={};Object.entries(D.equipos||{}).forEach(([id,e],i)=>cambios[id]={...e,g:gs[i%gs.length]});if(Object.keys(cambios).length)await api("PATCH",P("equipos"),cambios);await load();alert("Formato guardado. Los equipos se repartieron entre los grupos configurados.");
 }
 async function createTournament(){
   if(!user){alert("Inicia sesión como administrador.");return}
   const name=(q("Nombre del nuevo torneo")||"").trim();if(!name)return;
   if(Object.values(tournamentList).some(t=>(t.name||"").toLowerCase()===name.toLowerCase())){alert("Ya existe un torneo con ese nombre.");return}
-  const tipo=(q("Formato del torneo:\\n1 = Liga todos contra todos\\n2 = Varios grupos","2")||"2").trim();
-  if(tipo!=="1"&&tipo!=="2")return;
-  const formato=tipo==="1"?"liga":"grupos";
-  let cfg={formato,grupos:formato==="liga"?1:2,clasificados:formato==="liga"?4:2,fase:"eliminatoria"};
-  const fase=(q("Fase final:\\n1 = Eliminación directa\\n2 = Terminar con la liga o grupos","1")||"1").trim();
-  if(fase!=="1"&&fase!=="2")return;
-  cfg.fase=fase==="1"?"eliminatoria":"ninguna";
-  if(formato==="grupos"){
-    const ng=+(q("¿Cuántos grupos tendrá? (2 a 8)","2")||2);
-    if(!Number.isInteger(ng)||ng<2||ng>8){alert("El número de grupos debe estar entre 2 y 8.");return}
-    cfg.grupos=ng;
-    const cl=+(q("¿Cuántos equipos clasifican por grupo? (1 a 8)","2")||2);
-    if(!Number.isInteger(cl)||cl<1||cl>8){alert("Clasificados no válido.");return}
-    cfg.clasificados=cl;
-  }else{
-    const cl=+(q("¿Cuántos equipos clasifican a la fase final? (2 a 16)","4")||4);
-    if(!Number.isInteger(cl)||cl<2||cl>16){alert("Clasificados no válido.");return}
-    cfg.clasificados=cl;
+  const tipo=(q("Formato del torneo:\n1 = Liga todos contra todos\n2 = Varios grupos\n3 = Champions (liguilla + 8 clasificados)","2")||"2").trim();if(!["1","2","3"].includes(tipo))return;
+  const formato=tipo==="1"?"liga":tipo==="3"?"champions":"grupos";
+  let cfg={formato,grupos:formato==="grupos"?2:1,clasificados:formato==="champions"?8:formato==="liga"?4:2,fase:"eliminatoria"};
+  if(formato==="champions"){cfg.partidosEquipo=8;cfg.partidosDia=4;}
+  else{
+    const fase=(q("Fase final:\n1 = Eliminación directa\n2 = Terminar con la liga o grupos","1")||"1").trim();if(fase!=="1"&&fase!=="2")return;cfg.fase=fase==="1"?"eliminatoria":"ninguna";
+    if(formato==="grupos"){
+      const ng=+(q("¿Cuántos grupos tendrá? (2 a 8)","2")||2);if(!Number.isInteger(ng)||ng<2||ng>8){alert("El número de grupos debe estar entre 2 y 8.");return}cfg.grupos=ng;
+      const cl=+(q("¿Cuántos clasifican por grupo? (1 a 8)","2")||2);if(!Number.isInteger(cl)||cl<1||cl>8){alert("Clasificados no válido.");return}cfg.clasificados=cl;
+    }else{const cl=+(q("¿Cuántos equipos clasifican a la fase final? (2 a 16)","4")||4);if(!Number.isInteger(cl)||cl<2||cl>16){alert("Clasificados no válido.");return}cfg.clasificados=cl;}
   }
   try{
-    const created=await api("POST","torneos_index",{name,createdAt:Date.now()});
-    const id=created&&created.name;if(!id)throw new Error("No se pudo crear el identificador");
+    const created=await api("POST","torneos_index",{name,createdAt:Date.now()});const id=created&&created.name;if(!id)throw new Error("No se pudo crear el identificador");
     await api("PUT","torneos/"+id+"/data",{equipos:{},partidos:{},extras:{},patro:{},reglas:{},cfg,serv:{},noticias:{}});
-    tournamentList[id]={name,createdAt:Date.now()};
-    await switchTournament(id);
-    renderTournamentBar();
-    alert("Torneo creado con formato "+(formato==="liga"?"liga todos contra todos":cfg.grupos+" grupos")+".");
+    tournamentList[id]={name,createdAt:Date.now()};await switchTournament(id);renderTournamentBar();
+    alert("Torneo creado con formato "+(formato==="champions"?"Champions: 8 partidos por equipo y 8 clasificados":formato==="liga"?"liga todos contra todos":cfg.grupos+" grupos")+".");
   }catch(e){alert("No se pudo crear el torneo. Comprueba la conexión y los permisos de Firebase para la ruta torneos_index y torneos.");}
 }
-
 async function fresh(){
   if(rt&&Date.now()>exp-60000){
     const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+rt});
@@ -669,7 +655,7 @@ function tabla(g){
     if(grupo.length<2)continue;
     const ids=new Set(grupo.map(t=>t.id));
     for(const p of partidos){
-      if(p.gl==null||p.e=="v"||!ids.has(p.l)||!ids.has(p.v))continue;
+      if(p.fase==="eliminatoria"||p.gl==null||p.e==="v"||!ids.has(p.l)||!ids.has(p.v))continue;
       if(p.gl>p.gv)caraCara[p.l]+=3;
       else if(p.gl<p.gv)caraCara[p.v]+=3;
       else{caraCara[p.l]++;caraCara[p.v]++}
@@ -712,7 +698,7 @@ function draw(){
   const mal=document.getElementById("menuAdminLabel");if(mal)mal.textContent=admin?"Salir de administrador":"Entrar como administrador";
   if(admin){
     const sponsorAdmin=Object.entries(D.patro||{});
-    h+=`<div class="box adm"><b>Panel de administración</b><div class="ag"><h4>Partidos</h4><div class="agr"><button class="ab main" onclick="jornada()">Cargar resultados de la jornada</button><button class="ab " onclick="addP()">Agregar partido</button><button class="ab" onclick="addX()">Amistoso o cruce</button><button class="ab " onclick="calendario()">Generar calendario</button></div></div><div class="ag"><h4>Equipos y formato</h4><div class="agr"><button class="ab " onclick="addEq()">Agregar equipo</button><button class="ab " onclick="addVarios()">Agregar varios equipos</button><button class="ab " onclick="addVariosSorteo()">Agregar equipos para sorteo</button><button class="ab " onclick="sortearGrupos()">🎲 Sortear grupos</button><button class="ab" onclick="configurarFormato()">⚙️ Formato y clasificados</button></div></div><div class="ag"><h4>Imagen</h4><div class="agr"><button class="ab " onclick="addS()">Agregar patrocinador</button><button class="ab " onclick="pickImg('logo',200)">Logo del torneo</button></div></div><div class="ag"><h4>Seguridad</h4><div class="agr"><button class="ab " onclick="deshacer()">Deshacer último cambio</button><button class="ab " onclick="respaldo()">Copia de seguridad</button><button class="ab " onclick="restaurar()">Restaurar copia</button><button class="ab danger" onclick="reiniciar()">Reiniciar torneo</button></div></div>${sponsorAdmin.length?`<div class="admin-sponsors"><b>Gestionar patrocinadores</b>${sponsorAdmin.map(([id,x])=>`<div class="m"><div>${x.n}</div><span><button class="b" onclick="pickSp('${id}')">Foto</button><button class="b y" onclick="delSp('${id}')">Borrar</button></span></div>`).join('')}</div>`:''}</div>`;
+    h+=`<div class="box adm"><b>Panel de administración</b><div class="ag"><h4>Partidos</h4><div class="agr"><button class="ab main" onclick="jornada()">Cargar resultados de la jornada</button><button class="ab " onclick="addP()">Agregar partido</button><button class="ab" onclick="addX()">Amistoso o cruce</button><button class="ab " onclick="D.cfg.formato==='champions'?generarCalendarioChampions():calendario()">Generar calendario</button></div></div><div class="ag"><h4>Equipos y formato</h4><div class="agr"><button class="ab " onclick="addEq()">Agregar equipo</button><button class="ab " onclick="addVarios()">Agregar varios equipos</button><button class="ab " onclick="addVariosSorteo()">Agregar equipos para sorteo</button><button class="ab " onclick="sortearGrupos()">🎲 Sortear grupos / generar Champions</button><button class="ab" onclick="configurarFormato()">⚙️ Formato y clasificados</button></div></div><div class="ag"><h4>Imagen</h4><div class="agr"><button class="ab " onclick="addS()">Agregar patrocinador</button><button class="ab " onclick="pickImg('logo',200)">Logo del torneo</button></div></div><div class="ag"><h4>Seguridad</h4><div class="agr"><button class="ab " onclick="deshacer()">Deshacer último cambio</button><button class="ab " onclick="respaldo()">Copia de seguridad</button><button class="ab " onclick="restaurar()">Restaurar copia</button><button class="ab danger" onclick="reiniciar()">Reiniciar torneo</button></div></div>${sponsorAdmin.length?`<div class="admin-sponsors"><b>Gestionar patrocinadores</b>${sponsorAdmin.map(([id,x])=>`<div class="m"><div>${x.n}</div><span><button class="b" onclick="pickSp('${id}')">Foto</button><button class="b y" onclick="delSp('${id}')">Borrar</button></span></div>`).join('')}</div>`:''}</div>`;
   }
 
   if(tab=="inicio"){
@@ -734,8 +720,8 @@ function draw(){
     h+=`<div class="box"><h3>Siguientes partidos</h3>${N.map(([i,p])=>mw(i,p)).join("")||`<p class="n">No hay partidos programados</p>`}</div>`;
   }
   if(tab=="tabla"){
-    const gs=groupNames(),cl=Number(D.cfg.clasificados)||4;
-    h+=gs.map(g=>{const T=tabla(g);return`<div class="box"><h3>${g==="LIGA"?"Clasificación general":"Grupo "+g}</h3>`+(T.length?`<table><tr><th>#<th>Equipo<th>PJ<th>G<th>E<th>P<th>GF<th>GC<th>DG<th>🟨<th>🟥<th>Pts</tr>${T.map((t,i)=>`<tr class="${i<cl?"q":""}"><td>${i+1}<td>${esc(t.id)}${t.n}<td>${t.pj}<td>${t.pg}<td>${t.pe}<td>${t.pp}<td>${t.gf}<td>${t.gc}<td>${t.gf-t.gc}<td>${t.ta}<td>${t.tr}<td><b>${t.pts}</b></tr>`).join("")}</table>`:`<p class="n">Aún no hay equipos</p>`)+`</div>`}).join("")+`<p class="n">Clasifican ${cl} por grupo. Desempates: puntos, enfrentamiento directo, goles a favor, diferencia de goles, menos amarillas y menos rojas.</p>`;
+    const gs=groupNames(),cl=D.cfg.formato==="champions"?8:Number(D.cfg.clasificados)||4;
+    h+=gs.map(g=>{const T=tabla(g);return`<div class="box"><h3>${g==="LIGA"?"Clasificación general":"Grupo "+g}</h3>`+(T.length?`<table><tr><th>#<th>Equipo<th>PJ<th>G<th>E<th>P<th>GF<th>GC<th>DG<th>🟨<th>🟥<th>Pts</tr>${T.map((t,i)=>`<tr class="${i<cl?"q":""}"><td>${i+1}<td>${esc(t.id)}${t.n}<td>${t.pj}<td>${t.pg}<td>${t.pe}<td>${t.pp}<td>${t.gf}<td>${t.gc}<td>${t.gf-t.gc}<td>${t.ta}<td>${t.tr}<td><b>${t.pts}</b></tr>`).join("")}</table>`:`<p class="n">Aún no hay equipos</p>`)+`</div>`}).join("")+`<p class="n">${D.cfg.formato==="champions"?"Clasifican únicamente los ocho primeros.":"Clasifican "+cl+" por grupo."} Desempates: puntos, enfrentamiento directo, goles a favor, diferencia de goles, menos amarillas y menos rojas.</p>`;
   }
   if(tab=="part"){
     const E=Object.entries(D.partidos),
@@ -821,10 +807,8 @@ function draw(){
       for(let pos=0;pos<cl;pos++)for(const g of gs){const t=tabla(g)[pos];if(t)clasificados.push({team:t.n,seed:clasificados.length+1,group:g,pos:pos+1});}
     }
     const rounds=[];let ordered=clasificados.slice();
-    while(ordered.length>=2){
-      const pairs=[];for(let i=0;i<Math.floor(ordered.length/2);i++){const a=ordered[i],b=ordered[ordered.length-1-i];pairs.push({a,b})}
-      rounds.push(pairs);break;
-    }
+    if(D.cfg.formato==="champions"&&ordered.length>=8){rounds.push([[ordered[0],ordered[7]],[ordered[3],ordered[4]],[ordered[1],ordered[6]],[ordered[2],ordered[5]]].map(([a,b])=>({a,b})));}
+    else while(ordered.length>=2){const pairs=[];for(let i=0;i<Math.floor(ordered.length/2);i++){const a=ordered[i],b=ordered[ordered.length-1-i];pairs.push({a,b})}rounds.push(pairs);break;}
     h+=`<div class="box"><h3>Fase eliminatoria · Clasificados</h3><p class="market-note">${gs.length===1?"Clasificación general":"Clasifican "+cl+" por grupo"} · Cruces ordenados por posición.</p>${clasificados.map((x,i)=>`<div class="m"><div><b>${i+1}. ${escAttr(x.team)}</b><small>${x.group==="LIGA"?"Liga": "Grupo "+x.group} · Puesto "+x.pos+"</small></div><span class="sc">${i+1}</span></div>`).join("")||`<p class="n">Todavía no hay clasificados.</p>`}</div>`;
     const KO=Object.entries(D.partidos||{}).filter(([,p])=>p.fase==="eliminatoria").sort((a,b)=>(a[1].ronda||1)-(b[1].ronda||1)||(a[1].o||0)-(b[1].o||0));
     h+=`<div class="box"><h3>Primeros cruces sugeridos</h3>${rounds[0]?.map((p,i)=>`<div class="m"><div><b>${escAttr(p.a.team||"Por definir")} vs ${escAttr(p.b.team||"Por definir")}</b><small>Eliminatoria ${i+1} · ${p.a.group} ${p.a.pos} contra ${p.b.group} ${p.b.pos}</small></div><span class="sc">VS</span></div>`).join("")||`<p class="n">Se mostrarán cuando haya suficientes equipos clasificados.</p>`}${user&&!KO.length?`<button class="b y" onclick="crearLlaves()">Crear partidos de la primera ronda</button>`:""}</div>`;
@@ -1181,20 +1165,22 @@ async function faltantes(g,nuevos){
   if(Object.keys(O).length)await api("PATCH",P("partidos"),O);
 }
 async function addEq(){
+  if(D.cfg.formato==="champions"&&Object.keys(D.partidos||{}).length){alert("El calendario Champions ya está creado. No se pueden añadir equipos sin invalidar los 8 partidos de todos.");return}
   const n=q("Nombre del equipo");if(!n)return;
   const gs=groupNames();let g=gs[0];
   if(gs.length>1){const pick=(q("Grupo ("+gs.join(", ")+")",gs[0])||"").trim().toUpperCase();if(!gs.includes(pick))return;g=pick;}
-  try{const r=await api("POST",P("equipos"),{n,g});await load();await faltantes(g,[r.name]);await load()}
+  try{const r=await api("POST",P("equipos"),{n,g});await load();if(D.cfg.formato!=="champions"){await faltantes(g,[r.name]);await load()}}
   catch(e){alert("No se pudo guardar. Revisa la conexión o entra otra vez como administrador.")}
 }
 async function addVarios(){
+  if(D.cfg.formato==="champions"&&Object.keys(D.partidos||{}).length){alert("El calendario Champions ya está creado. No se pueden añadir equipos sin invalidar los 8 partidos de todos.");return}
   const gs=groupNames();let g=gs[0];
   if(gs.length>1){const pick=(q("¿A qué grupo? ("+gs.join(", ")+")",gs[0])||"").trim().toUpperCase();if(!gs.includes(pick))return;g=pick;}
   const N=L(q("Nombres de los equipos, separados por coma\nEj: Leones, Tigres, Águilas"));if(!N.length)return;
   try{
     const ids=[];for(const n of N){const r=await api("POST",P("equipos"),{n,g});ids.push(r.name)}
-    await load();await faltantes(g,ids);await load();
-    alert("Listo: "+N.length+" equipos agregados al grupo "+g+" con sus partidos.");
+    await load();if(D.cfg.formato!=="champions"){await faltantes(g,ids);await load()}
+    alert("Listo: "+N.length+" equipos agregados al grupo "+g+(D.cfg.formato==="champions"?". Después genera el calendario Champions.":" con sus partidos."));
   }catch(e){alert("No se pudieron guardar todos los equipos. Revisa la conexión y mira cuáles quedaron en la pestaña de equipos.");await load()}
 }
 async function addVariosSorteo(){
@@ -1215,6 +1201,11 @@ async function addVariosSorteo(){
 async function sortearGrupos(){
   if(!user){alert("Solo el administrador puede realizar el sorteo.");return}
   if(Object.keys(D.partidos||{}).length){alert("Sorteo bloqueado: ya existen partidos o resultados. Así protegemos el calendario y las estadísticas.");return}
+  if(D.cfg.formato==="champions"){
+    const equipos=Object.entries(D.equipos||{});if(equipos.length<9){alert("La Champions necesita al menos 9 equipos para que cada uno dispute 8 partidos contra rivales diferentes.");return}
+    const cambios={};equipos.forEach(([id,e])=>cambios[id]={...e,g:"LIGA"});
+    try{await api("PATCH",P("equipos"),cambios);await load();await generarCalendarioChampions();}catch(e){alert("No se pudo preparar la Champions. Revisa la conexión.")};return;
+  }
   const equipos=Object.entries(D.equipos||{});
   if(equipos.length<2){alert("Primero registra al menos dos equipos.");return}
   const gs=groupNames();
@@ -1265,6 +1256,7 @@ async function reiniciar(){
   }catch(e){alert("No se pudo reiniciar. Revisa la conexión o entra otra vez como administrador.")}
 }
 async function delEq(id){
+  if(D.cfg.formato==="champions"&&Object.keys(D.partidos||{}).length){alert("No se puede eliminar un equipo después de generar el calendario Champions, porque se alterarían los partidos de todos.");return}
   if(!confirm("¿Borrar el equipo y todos sus partidos?"))return;
   const U={};Object.entries(D.partidos).forEach(([k,p])=>{if(p.l==id||p.v==id)U[k]=null});
   try{if(Object.keys(U).length)await api("PATCH",P("partidos"),U);await api("DELETE",P("equipos/"+id));await load()}
@@ -1275,10 +1267,39 @@ function rondas(ids){
   const n=a.length,R=[];
   for(let r=0;r<n-1;r++){
     const m=[];
-    for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x&&y)m.push(r%2?[y,x]:[x,y])}
+    for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x!==null&&y!==null)m.push(r%2?[y,x]:[x,y])}
     R.push(m);a.splice(1,0,a.pop());
   }
   return R;
+}
+async function generarCalendarioChampions(){
+  if(!user){alert("Solo el administrador puede generar el calendario.");return}
+  if(Object.keys(D.partidos||{}).length){alert("Ya existen partidos. Para proteger resultados y calendario, no se puede generar otro sorteo.");return}
+  const teams=Object.entries(D.equipos||{});const n=teams.length;for(let i=teams.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[teams[i],teams[j]]=[teams[j],teams[i]]}
+  if(n<9){alert("Se necesitan al menos 9 equipos: con menos equipos no es posible jugar 8 partidos contra rivales diferentes.");return}
+  const lugar=q("Lugar de los partidos","Cancha de Regla");if(lugar===null)return;
+  const dq=q("Minutos por tiempo (de 10 a 25)","20");if(dq===null)return;const dur=+dq>=10&&+dq<=25?Math.round(+dq):20;
+  const inicio=q("Fecha inicial opcional (DD/MM/AAAA). Si la dejas vacía, las fechas quedan pendientes.","");if(inicio===null)return;
+  let base=null;if(inicio.trim()){const m=inicio.trim().match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(!m){alert("Usa DD/MM/AAAA o deja la fecha vacía.");return}base=new Date(+m[3],+m[2]-1,+m[1]);if(Number.isNaN(base.getTime())||base.getDate()!==+m[1]||base.getMonth()!==+m[2]-1){alert("Fecha inicial no válida.");return}}
+  // Grafo 8-regular: cada equipo se enfrenta a sus ocho vecinos cíclicos, sin repetir rivales.
+  const edges=[],seen=new Set();for(let i=0;i<n;i++)for(let d=1;d<=4;d++){const j=(i+d)%n,a=Math.min(i,j),b=Math.max(i,j),key=a+"|"+b;if(!seen.has(key)){seen.add(key);edges.push([a,b])}}
+  // Empaqueta 4 partidos por día, garantizando que ningún equipo juegue dos veces ese día.
+  let days=null;
+  if(n===9){days=rondas(Array.from({length:n},(_,i)=>i));}
+  for(let trial=0;trial<2000&&!days;trial++){
+    const shuffled=edges.slice().sort(()=>Math.random()-.5),built=Array.from({length:n},()=>[]),used=Array.from({length:n},()=>new Set());let ok=true;
+    for(const edge of shuffled){const [a,b]=edge,available=[];let minLoad=5;
+      for(let day=0;day<n;day++)if(built[day].length<4&&!used[day].has(a)&&!used[day].has(b)){if(built[day].length<minLoad){minLoad=built[day].length;available.length=0;available.push(day)}else if(built[day].length===minLoad)available.push(day)}
+      if(!available.length){ok=false;break}const day=available[Math.floor(Math.random()*available.length)];built[day].push(edge);used[day].add(a);used[day].add(b);
+    }
+    if(ok&&built.every(day=>day.length===4))days=built;
+  }
+  if(!days){alert("No se pudo construir un calendario válido en este intento. Vuelve a generar el sorteo.");return}
+  const hours=["4:30 pm","5:00 pm","5:30 pm","6:00 pm"],U={};let order=0;
+  days.forEach((day,di)=>day.forEach((edge,mi)=>{const [a,b]=edge;const left=Math.random()<.5?a:b,right=left===a?b:a;const id="ch"+Date.now().toString(36)+di.toString(36)+mi.toString(36);let fecha="";if(base){const dt=new Date(base);dt.setDate(dt.getDate()+di);fecha=String(dt.getDate()).padStart(2,"0")+"/"+String(dt.getMonth()+1).padStart(2,"0")+"/"+dt.getFullYear()}U[id]={l:teams[left][0],v:teams[right][0],f:fecha,h:hours[mi],c:lugar,dur,e:"p",gl:null,gv:null,fase:"champions",jornada:"Champions · Jornada "+(di+1),grupo:"LIGA",o:++order}}));
+  const total=Object.keys(U).length;if(total!==n*4){alert("Error de validación: el calendario no contiene la cantidad esperada de partidos.");return}
+  if(!confirm("Calendario validado: "+n+" equipos, 8 partidos por equipo, "+total+" partidos, 4 por día durante "+n+" días. No hay rivales repetidos ni equipos jugando dos veces el mismo día. ¿Guardar calendario?"))return;
+  try{await api("PATCH",P("partidos"),U);await api("PATCH",P("cfg"),{...(D.cfg||{}),championsReady:true,partidosEquipo:8,partidosDia:4,diasLiguilla:n});await load();alert("¡Calendario Champions creado! Cada equipo tiene 8 rivales distintos y juega como máximo una vez por día.")}catch(e){alert("No se pudo guardar el calendario Champions. Revisa la conexión.")}
 }
 async function calendario(){
   if(Object.keys(D.equipos).length<2){alert("Primero agrega equipos.");return}
@@ -1334,7 +1355,7 @@ async function calendario(){
   catch(e){alert("No se pudo guardar el calendario. Revisa la conexión o entra otra vez como administrador.")}
 }
 function clasificadosIds(){
-  const gs=groupNames(),cl=Math.max(2,Number(D.cfg.clasificados)||4),R=[];
+  const gs=groupNames(),cl=D.cfg.formato==="champions"?8:Math.max(2,Number(D.cfg.clasificados)||4),R=[];
   if(gs.length===1){tabla(gs[0]).slice(0,cl).forEach(t=>R.push({id:t.id,n:t.n,g:gs[0],pos:R.length+1}));}
   else for(let pos=0;pos<cl;pos++)for(const g of gs){const t=tabla(g)[pos];if(t)R.push({id:t.id,n:t.n,g,pos:pos+1});}
   return R;
@@ -1343,15 +1364,23 @@ async function crearLlaves(){
   if(!user){alert("Solo el administrador puede crear las eliminatorias.");return}
   if(D.cfg.fase==="ninguna"){alert("Este torneo no tiene fase eliminatoria.");return}
   if(Object.values(D.partidos||{}).some(p=>p.fase==="eliminatoria")){alert("Ya existen partidos de eliminatoria.");return}
+  if(D.cfg.formato==="champions"){
+    const T=tabla("LIGA");if(T.length<9){alert("La Champions necesita al menos 9 equipos.");return}
+    if(T.some(t=>t.pj!==8)){alert("Todavía no todos los equipos han completado sus 8 partidos. Termina la liguilla antes de crear los cuartos.");return}
+    const C=T.slice(0,8);if(C.length!==8){alert("No se pudieron determinar los ocho clasificados.");return}
+    const seeds=[[0,7],[3,4],[1,6],[2,5]],matches=seeds.map(([a,b])=>[C[a],C[b]]);
+    if(!confirm("Se crearán los cuartos de final: 1.º-8.º, 4.º-5.º, 2.º-7.º y 3.º-6.º. ¿Continuar?"))return;
+    const U={};let o=Object.values(D.partidos).reduce((m,p)=>Math.max(m,p.o||0),0);
+    matches.forEach(([a,b],i)=>{const id="ko"+Date.now().toString(36)+i;U[id]={l:a.id,v:b.id,f:"",h:"",c:"",e:"p",gl:null,gv:null,fase:"eliminatoria",ronda:1,llave:i+1,jornada:"Champions · Cuartos de final",o:++o}});
+    try{await api("PATCH",P("partidos"),U);await load();alert("Cuartos de final creados. Los resultados se registran desde Partidos o Llaves.")}catch(e){alert("No se pudieron crear los cuartos. Revisa la conexión.")};return;
+  }
   const C=clasificadosIds();if(C.length<2){alert("Todavía no hay suficientes equipos clasificados.");return}
-  const bye=C.length%2?C.shift():null;
-  const matches=[];for(let i=0;i<Math.floor(C.length/2);i++)matches.push([C[i],C[C.length-1-i]]);
-  if(!confirm("Se crearán "+matches.length+" partidos de eliminación directa"+(bye?" y "+bye.n+" pasará directamente a la siguiente ronda":"")+". Los resultados no modificarán la tabla de grupos. ¿Continuar?"))return;
+  const bye=C.length%2?C.shift():null,matches=[];for(let i=0;i<Math.floor(C.length/2);i++)matches.push([C[i],C[C.length-1-i]]);
+  if(!confirm("Se crearán "+matches.length+" partidos de eliminación directa"+(bye?" y "+bye.n+" pasará directamente a la siguiente ronda":"")+". Los resultados no modificarán la tabla. ¿Continuar?"))return;
   const U={};let o=Object.values(D.partidos).reduce((m,p)=>Math.max(m,p.o||0),0);
   if(bye){const id="ko"+Date.now().toString(36)+"bye";U[id]={l:bye.id,v:bye.id,f:"",h:"",c:"",e:"f",gl:1,gv:0,fase:"eliminatoria",ronda:1,llave:0,jornada:"Eliminatoria · Primera ronda",o:++o,bye:true};}
   matches.forEach(([a,b],i)=>{const id="ko"+Date.now().toString(36)+i;U[id]={l:a.id,v:b.id,f:"",h:"",c:"",e:"p",gl:null,gv:null,fase:"eliminatoria",ronda:1,llave:i+1,jornada:"Eliminatoria · Primera ronda",o:++o}});
-  try{await api("PATCH",P("partidos"),U);await load();alert("Primera ronda creada. Ya puedes programar y registrar los resultados desde Partidos o Llaves.");}
-  catch(e){alert("No se pudieron crear las eliminatorias. Revisa la conexión.");}
+  try{await api("PATCH",P("partidos"),U);await load();alert("Primera ronda creada. Ya puedes programar y registrar los resultados.")}catch(e){alert("No se pudieron crear las eliminatorias. Revisa la conexión.")}
 }
 async function avanzarLlaves(){
   if(!user)return;
@@ -1369,7 +1398,9 @@ async function avanzarLlaves(){
   }
   if(ganadores.length===1){alert("🏆 ¡Campeón: "+nm(ganadores[0])+"!");return}
   const bye=ganadores.length%2?ganadores.shift():null;
-  const matches=[];for(let i=0;i<Math.floor(ganadores.length/2);i++)matches.push([ganadores[i],ganadores[ganadores.length-1-i]]);
+  const matches=[];
+  if(D.cfg.formato==="champions"&&ronda===1&&ganadores.length===4){matches.push([ganadores[0],ganadores[1]],[ganadores[2],ganadores[3]]);}
+  else for(let i=0;i<Math.floor(ganadores.length/2);i++)matches.push([ganadores[i],ganadores[ganadores.length-1-i]]);
   const U={};let o=Object.values(D.partidos).reduce((m,p)=>Math.max(m,p.o||0),0);
   if(bye){const id="ko"+Date.now().toString(36)+"bye";U[id]={l:bye,v:bye,f:"",h:"",c:"",e:"f",gl:1,gv:0,fase:"eliminatoria",ronda:ronda+1,llave:0,jornada:"Eliminatoria · Ronda "+(ronda+1),o:++o,bye:true};}
   matches.forEach(([a,b],i)=>{const id="ko"+Date.now().toString(36)+ronda+i;U[id]={l:a,v:b,f:"",h:"",c:"",e:"p",gl:null,gv:null,fase:"eliminatoria",ronda:ronda+1,llave:i+1,jornada:"Eliminatoria · Ronda "+(ronda+1),o:++o}});
@@ -1413,6 +1444,7 @@ function editJ(id){
   W("PUT","equipos/"+id+"/j",nuevos);
 }
 function addP(){
+  if(D.cfg.formato==="champions"){alert("En la modalidad Champions los partidos de liguilla se crean con el generador automático para proteger el calendario.");return}
   const ks=Object.keys(D.equipos);if(ks.length<2){alert("Primero agrega equipos");return}
   const lista=ks.map((k,i)=>(i+1)+". "+nm(k)).join("\n");
   const l=ks[+q(lista+"\n\nNúmero del equipo local")-1],v=ks[+q(lista+"\n\nNúmero del equipo visitante")-1];

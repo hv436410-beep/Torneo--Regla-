@@ -495,6 +495,44 @@ nav button.on{color:#ffe16a;box-shadow:inset 0 -3px #ff7a1a;background:rgba(255,
 @media(max-width:480px){.box.adm .agr{grid-template-columns:1fr 1fr}.box.adm .ab{min-height:50px;font-size:12px}}
 .notice-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(120deg,#102d55,#1b5487);color:#fff}.notice-head h2{margin:5px 0}.notice-head .n{color:#dcecff}.notice-kicker{font-size:11px;letter-spacing:2px;font-weight:900;color:#ffd45a}.notice-settings{border:1px solid #d8e5f2}.notice-item{background:var(--card,#fff);border:1px solid #dce5ef;border-radius:14px;padding:13px;margin:9px 0}.notice-item.unread{border-left:5px solid #ff7a1a;background:#fffaf4}.notice-line{display:flex;align-items:flex-start;gap:11px}.notice-type{font-size:23px}.notice-content{flex:1;min-width:0}.notice-content p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.notice-content small{color:#718096}.notice-dot{width:9px;height:9px;border-radius:50%;background:#ff7a1a;margin-top:7px}.notice-head .b{white-space:nowrap}#noticeTitle,#noticeBody{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
 .poster-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.poster-actions button{min-height:54px;border:0;border-radius:12px;background:#15345f;color:#fff;font-weight:800;padding:10px}.poster-actions button:first-child{background:#ff7a1a}.poster-note{font-size:13px;color:#68788f;line-height:1.45}.poster-preview{border-radius:14px;padding:14px;background:linear-gradient(135deg,#102747,#1d5680);color:#fff;margin-top:12px}.poster-preview b{color:#ffe16a}
+
+/* Calendario premium: identidad azul noche + dorado, sin tocar la lógica de jornadas */
+.fixture-round{position:relative;overflow:hidden;background:linear-gradient(145deg,#071538 0%,#102c68 58%,#183d82 100%);color:#fff;border:1px solid rgba(255,210,31,.28);border-left:0;border-radius:19px;padding:15px;margin:0 0 15px;box-shadow:0 12px 28px rgba(7,21,56,.18)}
+.fixture-round:before{content:"";position:absolute;right:-42px;top:-58px;width:170px;height:170px;border-radius:50%;border:1px solid rgba(255,255,255,.09);box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 45px rgba(255,255,255,.02);pointer-events:none}
+.fixture-round-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 1px 13px;margin-bottom:11px;border-bottom:1px solid rgba(255,255,255,.16)}
+.fixture-round-head h3{margin:0;color:#fff;font:italic 900 21px var(--hd);letter-spacing:.3px}
+.fixture-round-meta{color:#d4def8;font:800 10px var(--bd);letter-spacing:.8px;text-transform:uppercase;text-align:right}
+.fixture-round-meta b{display:block;color:#ffd21f;font-size:12px;margin-top:3px}
+.fixture-match{position:relative;margin:8px 0;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:rgba(255,255,255,.97);overflow:hidden;color:#0b1633}
+.fixture-match .mw{padding:10px 11px;margin:0;border:0;background:transparent;box-shadow:none;border-radius:0}
+.fixture-match .m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;border:0}
+.fixture-match .m>div{font-weight:850;line-height:1.35}
+.fixture-match .m small{color:#667493;font-weight:650}
+.fixture-match .sc{min-width:66px;padding:7px 10px;background:#0b2458;color:#fff;border:1px solid rgba(255,210,31,.55);font-size:21px;border-radius:10px}
+.fixture-match .es{width:27px;height:27px;margin-right:5px;vertical-align:middle}
+.fixture-match .ad{display:none}.admin .fixture-match .ad{display:inline-block}
+.fixture-match .ev{color:#33415f}
+.fixture-match .b{border-radius:8px}
+.fixture-date-chip{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:5px 9px;background:rgba(255,210,31,.13);border:1px solid rgba(255,210,31,.35);color:#ffe58a;font:850 10px var(--bd);letter-spacing:.4px}
+.fixture-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 2px 9px;color:#0b2a6f;font:italic 900 19px var(--hd)}
+.fixture-section-title small{font:800 10px var(--bd);color:#6b7898;letter-spacing:.8px}
+/* Carteles generados con datos reales del torneo y publicados automáticamente */
+.auto-news-wrap{display:grid;grid-template-columns:1fr;gap:12px;margin:10px 0 14px}
+.auto-poster{position:relative;isolation:isolate;overflow:hidden;min-height:190px;padding:16px;border-radius:17px;color:#fff;background:radial-gradient(circle at 80% 18%,rgba(255,210,31,.22),transparent 32%),linear-gradient(135deg,#06112e,#0d2d70 62%,#071538);border:1px solid rgba(255,210,31,.42);box-shadow:0 12px 26px rgba(7,21,56,.18)}
+.auto-poster:after{content:"⚽";position:absolute;z-index:-1;right:-10px;bottom:-37px;font-size:150px;line-height:1;color:rgba(255,255,255,.055);transform:rotate(-18deg)}
+.auto-poster-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#ffe58a;font:900 9px var(--bd);letter-spacing:1.5px;text-transform:uppercase}
+.auto-poster-kicker span:last-child{border:1px solid rgba(255,210,31,.45);border-radius:30px;padding:4px 7px;background:rgba(255,210,31,.1)}
+.auto-poster h3{margin:13px 0 12px;color:#fff;font:italic 950 clamp(22px,5vw,30px)/.98 var(--hd);letter-spacing:.3px;text-transform:uppercase}
+.auto-poster-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:9px;margin:9px 0}
+.auto-poster-team{min-width:0;text-align:center;font:900 12px var(--bd);text-transform:uppercase;overflow-wrap:anywhere}
+.auto-poster-team img{display:block;width:43px;height:43px;object-fit:contain;margin:0 auto 6px;background:#fff;border-radius:12px;padding:3px}
+.auto-poster-team .crest-fallback{display:grid;place-items:center;width:43px;height:43px;margin:0 auto 6px;border-radius:12px;background:rgba(255,255,255,.13);font-size:22px}
+.auto-poster-score{font:italic 950 34px var(--hd);white-space:nowrap;color:#ffd21f;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.auto-poster-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:9px;border-top:1px solid rgba(255,255,255,.18);color:#cbd7f4;font:750 10px var(--bd)}
+.auto-poster-foot b{color:#fff}
+.auto-news-empty{padding:13px;border:1px dashed #b9c5df;border-radius:13px;color:#657391;font:600 13px var(--bd);text-align:center;background:#f8faff}
+@media(min-width:560px){.auto-news-wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.auto-poster{min-height:205px}.fixture-round{padding:17px}}
+@media(prefers-reduced-motion:no-preference){.auto-poster{animation:posterIn .35s ease-out}@keyframes posterIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}}
 </style></head>
 <body>
 <header><button class="menu-trigger" onclick="toggleMenu(true)" aria-label="Abrir menú">☰</button><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="8" width="384" height="114"/><line x1="200" y1="8" x2="200" y2="122"/><circle cx="200" cy="65" r="28"/><path d="M8 35a30 30 0 0 1 0 60M392 35a30 30 0 0 0 0 60"/></svg><div id="lg"></div><h1>Torneo de Regla</h1><p>Torneo Jhonnet Stalin · Futsal en vivo</p></header>
@@ -655,7 +693,22 @@ async function load(){
     }
   }
 }
-const W=(m,p,v)=>api(m,P(p),v).then(load).catch(()=>alert("No se pudo guardar. Revisa la conexión o entra otra vez como administrador."));
+const W=async(m,p,v)=>{try{await api(m,P(p),v);const match=String(p||"").match(/^partidos\/([^/]+)$/);if(m==="PATCH"&&match){const id=match[1],base=D.partidos[id]||{},next={...base,...(v||{})};if(next.e==="f"&&next.gl!=null&&next.gv!=null)await publicarCartelResultado(id,next);}await load()}catch(e){alert("No se pudo guardar. Revisa la conexión o entra otra vez como administrador.")}};
+function autoPosterHTML(x){
+  const l=x.lid||x.l, v=x.vid||x.v, ln=x.ln||nm(l), vn=x.vn||nm(v), date=x.ts?new Date(x.ts).toLocaleDateString("es-ES",{day:"numeric",month:"short"}):"";
+  const crest=id=>imgs[id]?`<img src="${imgs[id]}" alt="">`:`<span class="crest-fallback">⚽</span>`;
+  return `<article class="auto-poster"><div class="auto-poster-kicker"><span>TORNEO DE REGLA · NOTICIA AUTOMÁTICA</span><span>${x.kind==="goleada"?"GOLEADA":x.kind==="empate"?"RESULTADO FINAL":"FINAL"}</span></div><h3>${escAttr(x.ti||"Resultado de la jornada")}</h3><div class="auto-poster-teams"><div class="auto-poster-team">${crest(l)}${escAttr(ln)}</div><div class="auto-poster-score">${x.gl} : ${x.gv}</div><div class="auto-poster-team">${crest(v)}${escAttr(vn)}</div></div><div class="auto-poster-foot"><span>${escAttr(x.x||"Resultado oficial registrado")}</span><b>${date}</b></div></article>`;
+}
+function publicarCartelResultado(id,p){
+  if(!p||p.gl==null||p.gv==null||!p.l||!p.v)return Promise.resolve();
+  const ln=nm(p.l),vn=nm(p.v),diff=Math.abs(Number(p.gl)-Number(p.gv));
+  const kind=p.gl===p.gv?"empate":diff>=3?"goleada":"resultado";
+  const ti=p.gl===p.gv?"¡Reparto de puntos!":p.gl>p.gv?"¡"+ln+" se lleva la victoria!":"¡"+vn+" se lleva la victoria!";
+  const x=p.gl===p.gv?"Un empate que suma en la clasificación.":diff>=3?"Una gran actuación que deja huella en la jornada.":"El resultado ya cuenta para la tabla del torneo.";
+  const key="auto_partido_"+String(id).replace(/[.#$\[\]\/]/g,"_");
+  const data={t:"noticia",auto:true,kind,ti,x,l:p.l,v:p.v,lid:p.l,vid:p.v,ln,vn,gl:Number(p.gl),gv:Number(p.gv),ts:Date.now(),matchId:id};
+  return api("PUT",P("noticias/"+key),data);
+}
 
 function tabla(g){
   const T=Object.entries(D.equipos).filter(([,e])=>e.g==g).map(([id,e])=>({id,n:e.n,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,pts:0,ta:0,tr:0}));
@@ -736,6 +789,8 @@ function draw(){
     const G=conteo("gL","gV").slice(0,3);
     const total=E.length,finalizados=E.filter(([,p])=>p.gl!=null&&p.e!="v").length;
     h+=`<section class="box home-hero"><div class="home-kicker">TORNEO JHONNET STALIN</div><h2>La pasión de Regla se vive aquí</h2><p>Resultados, posiciones y toda la emoción del futsal en un solo lugar.</p><div class="home-stats"><div><b>${Object.keys(D.equipos).length}</b><small>Equipos</small></div><div><b>${finalizados}</b><small>Partidos jugados</small></div><div><b>${total}</b><small>Partidos registrados</small></div></div><button class="b y" onclick="go('tabla')">Ver clasificación</button></section>`;
+    const autoNews=Object.values(D.noticias||{}).filter(x=>x.auto).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,4);
+    h+=`<div class="box"><h3>📰 Noticias del torneo</h3>${autoNews.length?`<div class="auto-news-wrap">${autoNews.map(autoPosterHTML).join("")}</div>`:`<div class="auto-news-empty">Los carteles aparecerán automáticamente cuando se registren resultados oficiales.</div>`}<button class="b" onclick="go('not')">Ver todas las noticias</button></div>`;
     if(V.length)h+=`<div class="box"><h3>Partidos en directo <span class="home-live-dot">● EN VIVO</span></h3>${V.map(([i,p])=>mw(i,p)).join("")}</div>`;
     h+=`<div class="box"><h3>Próximos partidos</h3>${N.map(([i,p])=>mw(i,p)).join("")||`<p class="n">No hay partidos pendientes por ahora.</p>`}<button class="b" onclick="go('part')">Ver calendario completo</button></div>`;
     h+=`<div class="box"><h3>Últimos resultados</h3>${H.map(([i,p])=>mw(i,p)).join("")||`<p class="n">Todavía no hay resultados registrados.</p>`}</div>`;
@@ -764,10 +819,10 @@ function draw(){
       h+=Object.entries(gruposJ).sort((a,b)=>Math.min(...a[1].map(x=>x[1].o??1e9))-Math.min(...b[1].map(x=>x[1].o??1e9))).map(([j,lista])=>{
         lista.sort((a,b)=>(a[1].o??0)-(b[1].o??0));
         const p0=lista[0][1],fecha=p0.f||"Fecha pendiente",grupo=p0.grupo||"";
-        return `<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${esc(j)}</h3><b>${esc(fecha)}${grupo?" · GRUPO "+esc(grupo):""}</b></div><div style="margin-top:12px">${lista.map(([i,p])=>mw(i,p)).join("")}</div></div>`;
+        return `<section class="fixture-round"><div class="fixture-round-head"><h3>${esc(j)}</h3><div class="fixture-round-meta"><span class="fixture-date-chip">📅 ${esc(fecha)}</span><b>${grupo?"GRUPO "+esc(grupo):"JORNADA DEL TORNEO"}</b></div></div>${lista.map(([i,p])=>`<div class="fixture-match">${mw(i,p)}</div>`).join("")}</section>`;
       }).join("");
     }else h+=`<div class="box"><h3>Próximos partidos</h3><p class="n">No hay partidos programados</p></div>`;
-    h+=`<div class="box"><h3>Resultados</h3>${hec.map(([i,p])=>mw(i,p)).join("")||`<p class="n">Aún no hay resultados</p>`}</div>`;
+    h+=`<div class="fixture-section-title">Resultados <small>PARTIDOS FINALIZADOS</small></div><div class="box">${hec.map(([i,p])=>`<div class="fixture-match">${mw(i,p)}</div>`).join("")||`<p class="n">Aún no hay resultados</p>`}</div>`;
   }
   if(tab=="gol"){
     const G=conteo("gL","gV"),A=conteo("aL","aV"),RJ=conteo("rL","rV");
@@ -823,7 +878,9 @@ function draw(){
   }
   if(tab=="not"){
     const N=Object.entries(D.noticias||{}).sort((a,b)=>b[1].ts-a[1].ts),fd=t=>{const d=new Date(t);return d.getDate()+" "+MES[d.getMonth()]};
-    h+=[["noticia","Noticias"],["fichaje","Fichajes"],["mov","Otros movimientos"]].map(([k,t])=>`<div class="box"><h3>${t}</h3>${N.filter(([,x])=>x.t==k).map(([id,x])=>`<div class="reg"><span class="nt">${fd(x.ts)}</span><br>${x.ti?`<b>${x.ti}</b>`:""}${x.x?`<br>${x.x}`:""}<span class="ad"><br><button class="b y" onclick="del('noticias','${id}')">Borrar</button></span></div>`).join("")||`<p class="n">Nada por ahora</p>`}<span class="ad"><button class="b" onclick="${k=="fichaje"?"fichar()":`addN('${k}')`}">${k=="fichaje"?"Registrar fichaje":"Agregar"}</button></span></div>`).join("");
+    const autoN=N.filter(([,x])=>x.auto);
+    h+=`<div class="box"><h3>Carteles automáticos</h3><p class="n">Se publican solos al guardarse los resultados oficiales. Los carteles se actualizan si corriges un marcador.</p>${autoN.length?`<div class="auto-news-wrap">${autoN.map(([,x])=>autoPosterHTML(x)).join("")}</div>`:`<div class="auto-news-empty">Todavía no se ha generado ningún cartel.</div>`}</div>`;
+    h+=[["noticia","Noticias manuales"],["fichaje","Fichajes"],["mov","Otros movimientos"]].map(([k,t])=>`<div class="box"><h3>${t}</h3>${N.filter(([,x])=>!x.auto&&x.t==k).map(([id,x])=>`<div class="reg"><span class="nt">${fd(x.ts)}</span><br>${x.ti?`<b>${x.ti}</b>`:""}${x.x?`<br>${x.x}`:""}<span class="ad"><br><button class="b y" onclick="del('noticias','${id}')">Borrar</button></span></div>`).join("")||`<p class="n">Nada por ahora</p>`}<span class="ad"><button class="b" onclick="${k=="fichaje"?"fichar()":`addN('${k}')`}">${k=="fichaje"?"Registrar fichaje":"Agregar"}</button></span></div>`).join("");
   }
   if(tab=="avisos"){
     const list=Object.entries(D.avisos||{}).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
@@ -1601,7 +1658,7 @@ async function jornada(){
     const u=await capt(id);if(u){c++;for(const [k,v] of Object.entries(u))U[id+"/"+k]=v}
   }
   if(!c){alert("No se cargó ningún resultado.");return}
-  try{await api("PATCH",P("partidos"),U);await load();alert("Listo: "+c+" resultados guardados. La tabla, los goleadores y las tarjetas ya se actualizaron.")}
+  try{await api("PATCH",P("partidos"),U);for(const [id] of pend.filter(([,p])=>(p.f||"Sin fecha")==dias[n-1])){const p=D.partidos[id];if(p&&U[id+"/gl"]!==undefined){const next={...p,gl:U[id+"/gl"],gv:U[id+"/gv"],e:"f"};await publicarCartelResultado(id,next)}}await load();alert("Listo: "+c+" resultados guardados. La tabla, los goleadores, las tarjetas y los carteles se actualizaron.")}
   catch(e){alert("No se pudo guardar. Revisa la conexión o entra otra vez como administrador.")}
 }
 function addX(){
@@ -1742,7 +1799,8 @@ setTimeout(()=>{
   }
 },22000);
 setInterval(()=>{if(loaded&&Object.keys(D.patro||{}).length>1)rot(1)},5000);
-function tick(){setTimeout(()=>load().finally(tick),Object.values(D.partidos).some(p=>p.e=="v")||vivosX()?3000:12000)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&loaded)load()});
+function tick(){setTimeout(()=>(document.hidden?Promise.resolve():load()).finally(tick),Object.values(D.partidos).some(p=>p.e=="v")||vivosX()?3000:12000)}
 tick();
 setInterval(()=>document.querySelectorAll("[data-cx]").forEach(e=>{const x=(D.extras||{})[e.dataset.cx];if(x)e.textContent=clk(x)}),1000);
 setInterval(()=>document.querySelectorAll("[data-ck]").forEach(e=>{const p=D.partidos[e.dataset.ck];if(p)e.textContent=clk(p)}),1000);

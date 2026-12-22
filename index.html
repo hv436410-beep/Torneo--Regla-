@@ -533,6 +533,8 @@ nav button.on{color:#ffe16a;box-shadow:inset 0 -3px #ff7a1a;background:rgba(255,
 .auto-news-empty{padding:13px;border:1px dashed #b9c5df;border-radius:13px;color:#657391;font:600 13px var(--bd);text-align:center;background:#f8faff}
 @media(min-width:560px){.auto-news-wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.auto-poster{min-height:205px}.fixture-round{padding:17px}}
 @media(prefers-reduced-motion:no-preference){.auto-poster{animation:posterIn .35s ease-out}@keyframes posterIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}}
+
+.fixture-order-tools{display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 10px 10px;background:#f2f5fb;border-radius:0 0 12px 12px}.fixture-order-tools span{font-size:11px;font-weight:800;color:#52617d;min-width:58px;text-align:center}.fixture-order-tools .b{padding:7px 10px;font-size:11px}.fixture-round-head>.b{margin:8px 0 4px}
 </style></head>
 <body>
 <header><button class="menu-trigger" onclick="toggleMenu(true)" aria-label="Abrir menú">☰</button><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="8" width="384" height="114"/><line x1="200" y1="8" x2="200" y2="122"/><circle cx="200" cy="65" r="28"/><path d="M8 35a30 30 0 0 1 0 60M392 35a30 30 0 0 0 0 60"/></svg><div id="lg"></div><h1>Torneo de Regla</h1><p>Torneo Jhonnet Stalin · Futsal en vivo</p></header>
@@ -819,7 +821,8 @@ function draw(){
       h+=Object.entries(gruposJ).sort((a,b)=>Math.min(...a[1].map(x=>x[1].o??1e9))-Math.min(...b[1].map(x=>x[1].o??1e9))).map(([j,lista])=>{
         lista.sort((a,b)=>(a[1].o??0)-(b[1].o??0));
         const p0=lista[0][1],fecha=p0.f||"Fecha pendiente",grupo=p0.grupo||"";
-        return `<section class="fixture-round"><div class="fixture-round-head"><h3>${esc(j)}</h3><div class="fixture-round-meta"><span class="fixture-date-chip">📅 ${esc(fecha)}</span><b>${grupo?"GRUPO "+esc(grupo):"JORNADA DEL TORNEO"}</b></div></div>${lista.map(([i,p])=>`<div class="fixture-match">${mw(i,p)}</div>`).join("")}</section>`;
+        const shareBtn=`<button class="b y" onclick="compartirJornada('${encodeURIComponent(j)}')">📲 Compartir jornada</button>`;
+        return `<section class="fixture-round"><div class="fixture-round-head"><h3>${esc(j)}</h3><div class="fixture-round-meta"><span class="fixture-date-chip">📅 ${esc(fecha)}</span><b>${grupo?"GRUPO "+esc(grupo):"JORNADA DEL TORNEO"}</b></div>${shareBtn}</div>${lista.map(([i,p],pos)=>`<div class="fixture-match">${mw(i,p)}${user?`<div class="fixture-order-tools"><button class="b" title="Subir turno" onclick="moverPartidoJornada('${i}',-1)">⬆️ Subir</button><span>Turno ${pos+1}</span><button class="b" title="Bajar turno" onclick="moverPartidoJornada('${i}',1)">⬇️ Bajar</button></div>`:""}</div>`).join("")}</section>`;
       }).join("");
     }else h+=`<div class="box"><h3>Próximos partidos</h3><p class="n">No hay partidos programados</p></div>`;
     h+=`<div class="fixture-section-title">Resultados <small>PARTIDOS FINALIZADOS</small></div><div class="box">${hec.map(([i,p])=>`<div class="fixture-match">${mw(i,p)}</div>`).join("")||`<p class="n">Aún no hay resultados</p>`}</div>`;
@@ -835,7 +838,7 @@ function draw(){
     h+=`<div class="box"><h3>Mejor jugador del partido</h3>${Object.entries(MV).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="m"><div>${n}</div><span class="sc">${v}</span></div>`).join("")||`<p class="n">Aún no hay elegidos</p>`}</div>`;
   }
   if(tab=="eq2"){
-    h+=groupNames().map(g=>`<h3 class="gt">${g==="LIGA"?"Liga general":"Grupo "+g}</h3>`+(Object.entries(D.equipos).filter(([,e])=>e.g==g).sort((a,b)=>a[1].n.localeCompare(b[1].n)).map(([id,e])=>`<details class="box"><summary>${esc(id)}${e.n} (${(e.j||[]).length} jugadores)</summary>${(e.j||[]).length?`<ol>${e.j.map(j=>`<li>${esc(playerName(j))}${playerCarnet(j)?` <small>· Carnet: ${esc(playerCarnet(j))}</small>`:""}</li>`).join("")}</ol>`:`<p class="n">Sin jugadores todavía</p>`}${hist(id)}<span class="ad"><button class="b" onclick="pickImg('${id}',80)">Escudo</button><button class="b" onclick="addJ('${id}')">Agregar jugadores</button><button class="b" onclick="editJ('${id}')">Editar plantilla</button><button class="b" onclick="renEq('${id}')">Cambiar nombre</button><button class="b y" onclick="delEq('${id}')">Borrar equipo</button></span></details>`).join("")||`<p class="n">Sin equipos</p>` )).join("");
+    h+=groupNames().map(g=>`<h3 class="gt">${g==="LIGA"?"Liga general":"Grupo "+g}</h3>`+(Object.entries(D.equipos).filter(([,e])=>e.g==g).sort((a,b)=>a[1].n.localeCompare(b[1].n)).map(([id,e])=>`<details class="box"><summary>${esc(id)}${e.n} (${(e.j||[]).length} jugadores)</summary>${(e.j||[]).length?`<ol>${e.j.map(j=>`<li>${esc(playerName(j))}${j.dorsal?` <small>· Dorsal #${esc(j.dorsal)}</small>`:""}${playerCarnet(j)?` <small>· Carnet: ${esc(playerCarnet(j))}</small>`:""}</li>`).join("")}</ol>`:`<p class="n">Sin jugadores todavía</p>`}${hist(id)}<span class="ad"><button class="b" onclick="pickImg('${id}',80)">Escudo</button><button class="b" onclick="addJ('${id}')">Agregar jugadores</button><button class="b" onclick="editJ('${id}')">Editar plantilla</button><button class="b" onclick="renEq('${id}')">Cambiar nombre</button><button class="b y" onclick="delEq('${id}')">Borrar equipo</button></span></details>`).join("")||`<p class="n">Sin equipos</p>` )).join("");
     const pendientes=Object.entries(D.equipos||{}).filter(([,e])=>!groupNames().includes(e.g));
     if(pendientes.length)h+=`<div class="box"><h3>Equipos pendientes de sorteo</h3>${pendientes.map(([id,e])=>`<div class="m">${escAttr(e.n||id)}<small>Sin grupo asignado</small></div>`).join("")}<span class="ad"><button class="b y" onclick="sortearGrupos()">🎲 Sortear ahora</button></span></div>`;
   }
@@ -1090,6 +1093,7 @@ function avisos(a,b){
 // Se conserva compatibilidad con plantillas antiguas que guardan solo el nombre.
 const playerName=j=>typeof j==="string"?j:(j?.nombre||j?.name||"");
 const playerCarnet=j=>typeof j==="string"?"":(j?.carnet||"");
+const playerDorsal=j=>typeof j==="string"?"":(j?.dorsal||"");
 const playerId=(teamId,j)=>{
   const carnet=playerCarnet(j).replace(/\s+/g,"").toLowerCase();
   return carnet?"carnet:"+carnet:"legacy:"+teamId+":"+playerName(j).trim().toLowerCase();
@@ -1162,6 +1166,34 @@ async function crearCartel(tipo,data={}){
 }
 function posterProximo(){const p=Object.values(D.partidos||{}).filter(p=>p.gl==null&&p.e!=="v").sort((a,b)=>(a.o??1e9)-(b.o??1e9))[0];if(!p){alert("No hay partidos próximos registrados.");return}crearCartel("proximo",{p})}
 function posterJornada(){const rows=Object.entries(D.partidos||{}).filter(([,p])=>p.gl==null&&p.e!=="v").sort((a,b)=>(a[1].o??1e9)-(b[1].o??1e9)).slice(0,8);if(!rows.length){alert("No hay partidos pendientes para crear una jornada.");return}crearCartel("jornada",{rows})}
+function filasJornada(nombre){return Object.entries(D.partidos||{}).filter(([,p])=>(p.jornada||"Partidos sin jornada")===nombre&&p.e!=="v").sort((a,b)=>(a[1].o??1e9)-(b[1].o??1e9))}
+async function moverPartidoJornada(id,direccion){
+  if(!user){alert("Solo el administrador puede cambiar el orden del calendario.");return}
+  const actual=D.partidos[id];if(!actual)return;
+  const rows=filasJornada(actual.jornada||"Partidos sin jornada");
+  const index=rows.findIndex(([key])=>key===id),otro=rows[index+direccion];
+  if(index<0||!otro){return}
+  const [otherId,other]=otro,ordenA=Number(actual.o)||0,ordenB=Number(other.o)||0;
+  try{await api("PATCH",P("partidos"),{[id+"/o"]:ordenB,[otherId+"/o"]:ordenA});await load();}
+  catch(e){alert("No se pudo cambiar el turno. Comprueba la conexión e inténtalo otra vez.")}
+}
+function compartirJornada(encoded){
+  const nombre=decodeURIComponent(encoded||"");const rows=filasJornada(nombre);
+  if(!rows.length){alert("Esta jornada no tiene partidos disponibles para compartir.");return}
+  const fecha=rows.find(([,p])=>p.f)?.[1].f||"Fecha pendiente";
+  const lines=rows.map(([id,p],i)=>`${i+1}. ${p.h||"Hora por confirmar"} — ${nm(p.l)} vs ${nm(p.v)}${p.c?" · "+p.c:""}${p.gl!=null?` · FINAL ${p.gl}-${p.gv}`:""}`);
+  const url=location.href.split("#")[0];
+  const message=`🏆 TORNEO DE REGLA
+📅 ${nombre}
+🗓️ ${fecha}
+
+${lines.join("\n")}
+
+Sigue el torneo aquí: ${url}`;
+  const wa="https://wa.me/?text="+encodeURIComponent(message);
+  window.open(wa,"_blank","noopener,noreferrer");
+}
+
 function posterResultado(){const p=Object.values(D.partidos||{}).filter(p=>p.gl!=null&&p.e!=="v").slice(-1)[0];if(!p){alert("Todavía no hay resultados finales.");return}crearCartel("resultado",{p})}
 function posterGoleador(){const player=conteo("gL","gV")[0];if(!player){alert("Todavía no hay goleadores registrados.");return}const teamId=Object.keys(D.equipos||{}).find(id=>D.equipos[id].n===player.e);crearCartel("goleador",{player,teamId})}
 function posterCampeon(){const name=q("Nombre del equipo campeón:");if(name&&name.trim())crearCartel("campeon",{name:name.trim()})}
@@ -1567,39 +1599,54 @@ async function avanzarLlaves(){
   catch(e){alert("No se pudo avanzar la eliminatoria. Revisa la conexión.");}
 }
 function parseRoster(raw){
-  return (raw||"").split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(line=>{
-    const parts=line.split(/\s*[|;]\s*/);
-    const nombre=(parts[0]||"").trim(),carnet=(parts[1]||"").trim();
-    return nombre?(carnet?{nombre,carnet}:nombre):null;
-  }).filter(Boolean);
+  const source=String(raw||"").replace(/\r/g,"");
+  const lines=source.split(/\n|,(?![^|]*\|)/);
+  const out=[],seen=new Set();
+  for(let line of lines){
+    line=line.trim().replace(/^\s*(?:[•●▪*-]+\s*|\d{1,2}\s*[.)\-]\s*)/,"").trim();
+    if(!line)continue;
+    const parts=line.split(/\s*[|;]\s*/).map(x=>x.trim()).filter(Boolean);
+    let nombre=parts[0]||"",carnet="",dorsal="";
+    if(parts.length>1){
+      const dato=parts[1].replace(/^#/,"").trim();
+      if(/^\d{8,}$/.test(dato))carnet=dato;else if(/^\d{1,2}$/.test(dato))dorsal=dato;else carnet=dato;
+    }else{
+      const m=nombre.match(/(?:\s+#(\d{1,2})|\s*\((\d{1,2})\)|\s+-\s+#?(\d{1,2}))$/);if(m){dorsal=m[1]||m[2]||m[3];nombre=nombre.slice(0,m.index).trim()}
+    }
+    nombre=nombre.replace(/\s+/g," ").trim();if(!nombre)continue;
+    const key=nombre.toLowerCase();if(seen.has(key))continue;seen.add(key);
+    out.push({nombre,...(carnet?{carnet}:{}),...(dorsal?{dorsal}: {})});
+  }
+  return out;
 }
+function rosterPreview(arr){return arr.map((j,i)=>`${i+1}. ${playerName(j)}${j.dorsal?" · #"+j.dorsal:""}${playerCarnet(j)?" · Carnet: "+playerCarnet(j):""}`).join("\n")}
 function addJ(id){
-  const raw=q("Agrega jugadores, uno por línea, con este formato:\nNombre y apellido | Número de carnet\nEjemplo: Juan Pérez | 12345678901");
-  if(raw===null)return;const nuevos=parseRoster(raw);if(!nuevos.length)return;
+  const raw=q("Pega aquí la plantilla que te mandaron por WhatsApp. Acepta listas numeradas, viñetas, comas y dorsales.\nEjemplos:\n1. Juan Pérez #10\n• Pedro Díaz | 7\nLuis Gómez","");
+  if(raw===null)return;const nuevos=parseRoster(raw);if(!nuevos.length){alert("No encontré nombres de jugadores. Revisa el texto.");return}
   const actuales=D.equipos[id].j||[],nombres=new Set(actuales.map(playerName).map(x=>x.toLowerCase()));
-  if(nuevos.some(j=>!playerCarnet(j))){alert("Escribe el nombre y apellido y el número de carnet de cada jugador, separados por |.");return}
-  if(actuales.length+nuevos.length>12){alert("La plantilla no puede tener más de 12 jugadores.");return}
-  const carnets=new Set(Object.entries(D.equipos).filter(([teamId])=>teamId!==id).flatMap(([,e])=>(e.j||[]).map(playerCarnet)).filter(Boolean).map(x=>x.replace(/\s+/g,"").toLowerCase()));
-  const nuevosCarnets=nuevos.map(j=>playerCarnet(j).replace(/\s+/g,"").toLowerCase());
-  if(new Set(nuevosCarnets).size!==nuevosCarnets.length){alert("Hay carnets repetidos dentro de la lista. Revisa los datos.");return}
-  const duplicado=nuevos.find(j=>carnets.has(playerCarnet(j).replace(/\s+/g,"").toLowerCase()));
-  if(duplicado){alert("Ese carnet ya está registrado en otro equipo. Cada jugador debe tener un único registro en el torneo.");return}
   const validos=nuevos.filter(j=>!nombres.has(playerName(j).toLowerCase()));
   if(!validos.length){alert("Esos jugadores ya están en la plantilla.");return}
+  if(actuales.length+validos.length>12){alert("La plantilla no puede tener más de 12 jugadores. Detecté "+validos.length+" nuevos y ya hay "+actuales.length+".");return}
+  const carnets=new Set(Object.entries(D.equipos).filter(([teamId])=>teamId!==id).flatMap(([,e])=>(e.j||[]).map(playerCarnet)).filter(Boolean).map(x=>x.replace(/\s+/g,"").toLowerCase()));
+  const nuevosCarnets=validos.map(playerCarnet).filter(Boolean).map(x=>x.replace(/\s+/g,"").toLowerCase());
+  if(new Set(nuevosCarnets).size!==nuevosCarnets.length||nuevosCarnets.some(x=>carnets.has(x))){alert("Hay carnets repetidos en la lista o registrados en otro equipo. Corrige esos datos antes de guardar.");return}
+  if(!confirm("VISTA PREVIA · Se agregarán estos jugadores:\n\n"+rosterPreview(validos)+"\n\n¿Guardar en la plantilla de "+nm(id)+"?"))return;
   W("PUT","equipos/"+id+"/j",[...actuales,...validos]);
 }
 function editJ(id){
   const actuales=D.equipos[id].j||[];
-  const texto=actuales.map(j=>playerName(j)+(playerCarnet(j)?" | "+playerCarnet(j):"" )).join("\n");
-  const raw=q("Edita la plantilla: un jugador por línea. Formato: Nombre y apellido | Carnet",texto);
+  const texto=actuales.map(j=>playerName(j)+(j.dorsal?" #"+j.dorsal:"")+(playerCarnet(j)?" | "+playerCarnet(j):"")).join("\n");
+  const raw=q("Reemplaza la plantilla completa pegando el texto de WhatsApp. Máximo 12 jugadores.\nPuedes corregir nombres y dorsales aquí.",texto);
   if(raw===null)return;const nuevos=parseRoster(raw);
   if(nuevos.length>12){alert("La plantilla no puede tener más de 12 jugadores.");return}
-  if(nuevos.some(j=>!playerCarnet(j))){alert("Todos los jugadores deben tener nombre y carnet, separados por |.");return}
+  if(!nuevos.length){alert("No se detectaron jugadores. No se modificó la plantilla.");return}
   const carnets=new Set(Object.entries(D.equipos).filter(([teamId])=>teamId!==id).flatMap(([,e])=>(e.j||[]).map(playerCarnet)).filter(Boolean).map(x=>x.replace(/\s+/g,"").toLowerCase()));
-  const nuevosCarnets=nuevos.map(j=>playerCarnet(j).replace(/\s+/g,"").toLowerCase());
-  if(new Set(nuevosCarnets).size!==nuevosCarnets.length){alert("Hay carnets repetidos dentro de la plantilla. Revisa los datos.");return}
-  if(nuevos.some(j=>carnets.has(playerCarnet(j).replace(/\s+/g,"").toLowerCase()))){alert("Uno de esos carnets ya está registrado en otro equipo. Revisa la plantilla.");return}
-  W("PUT","equipos/"+id+"/j",nuevos);
+  const nuevosCarnets=nuevos.map(playerCarnet).filter(Boolean).map(x=>x.replace(/\s+/g,"").toLowerCase());
+  if(new Set(nuevosCarnets).size!==nuevosCarnets.length||nuevosCarnets.some(x=>carnets.has(x))){alert("Hay carnets repetidos dentro de la plantilla o en otro equipo. Corrige los datos.");return}
+  const anteriores=Object.fromEntries(actuales.map(j=>[playerName(j).toLowerCase(),j]));
+  const finales=nuevos.map(j=>{const old=anteriores[playerName(j).toLowerCase()]||{};return {...old,...j,...(!j.carnet&&old.carnet?{carnet:old.carnet}:{}),...(!j.dorsal&&old.dorsal?{dorsal:old.dorsal}:{})}});
+  if(!confirm("VISTA PREVIA · La plantilla quedará así:\n\n"+rosterPreview(finales)+"\n\n¿Reemplazar la plantilla actual?"))return;
+  W("PUT","equipos/"+id+"/j",finales);
 }
 function addP(){
   if(D.cfg.formato==="champions"){alert("En la modalidad Champions los partidos de liguilla se crean con el generador automático para proteger el calendario.");return}

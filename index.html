@@ -535,7 +535,22 @@ nav button.on{color:#ffe16a;box-shadow:inset 0 -3px #ff7a1a;background:rgba(255,
 @media(prefers-reduced-motion:no-preference){.auto-poster{animation:posterIn .35s ease-out}@keyframes posterIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}}
 
 .fixture-order-tools{display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 10px 10px;background:#f2f5fb;border-radius:0 0 12px 12px}.fixture-order-tools span{font-size:11px;font-weight:800;color:#52617d;min-width:58px;text-align:center}.fixture-order-tools .b{padding:7px 10px;font-size:11px}.fixture-round-head>.b{margin:8px 0 4px}
-</style></head>
+</style><style>
+details.box.tm{padding:0;border:0;border-radius:18px;background:#fff;color:#0b1633;transform:none}
+.tm summary{display:flex;align-items:center;gap:12px;padding:14px;list-style:none;color:#fff;background:linear-gradient(120deg,hsl(var(--h) 65% 24%),hsl(var(--h) 70% 40%))}
+.tm summary:after,details[open].tm summary:after{content:none}
+.tm-logo{width:50px;height:50px;flex:none;border-radius:50%;background:#fff;color:hsl(var(--h) 65% 28%);display:grid;place-items:center;font-weight:900;font-size:17px}
+.tm-logo .es{width:38px;height:38px;margin:0}
+.tm-name{flex:1;font-size:18px;font-weight:850}
+.tm-name small{display:block;font-size:12px;font-weight:500;opacity:.85}
+.tm-go{font-size:20px;transition:transform .2s}.tm[open] .tm-go{transform:rotate(180deg)}
+.tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:12px}
+.tm-p{display:flex;align-items:center;gap:8px;text-align:left;padding:9px;border:1px solid hsl(var(--h) 40% 86%);border-radius:12px;background:hsl(var(--h) 60% 97%);color:#0b1633;font:700 13px var(--bd);cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.tm-p i{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:hsl(var(--h) 65% 34%)}
+.tm-p small{display:block;font-size:10px;font-weight:500;color:#5a6788}
+.tm>.box,.tm>.n{margin:0 12px 12px}.tm>.ad{padding:0 12px 12px}
+</style>
+</head>
 <body>
 <header><button class="menu-trigger" onclick="toggleMenu(true)" aria-label="Abrir menú">☰</button><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="8" width="384" height="114"/><line x1="200" y1="8" x2="200" y2="122"/><circle cx="200" cy="65" r="28"/><path d="M8 35a30 30 0 0 1 0 60M392 35a30 30 0 0 0 0 60"/></svg><div id="lg"></div><h1>Torneo de Regla</h1><p>Torneo Jhonnet Stalin · Futsal en vivo</p></header>
 <div id="drawerShade" class="drawer-shade" onclick="if(event.target===this)toggleMenu(false)"><aside class="drawer" aria-label="Menú principal"><div class="drawer-head"><span>MENÚ PRINCIPAL</span><button class="drawer-close" onclick="toggleMenu(false)" aria-label="Cerrar menú">×</button></div><button class="drawer-action primary" onclick="menuAdmin()"><span class="di">🔐</span><span id="menuAdminLabel">Entrar como administrador</span></button><button class="drawer-action" onclick="menuCreateTournament()"><span class="di">🏆</span><span>Crear y gestionar otros torneos</span></button><button class="drawer-action" onclick="menuLineups()"><span class="di">📋</span><span>Alineaciones antes de los partidos</span></button></aside></div>
@@ -576,7 +591,7 @@ async function initTournaments(){
 }
 function renderTournamentBar(){
   const bar=document.getElementById("tournamentBar");if(!bar)return;
-  const options=Object.entries(tournamentList).map(([id,t])=>`<option value="${escAttr(id)}" ${id===activeTournament?"selected":""}>${esc(t.name||"Torneo")}</option>`).join("");
+  const options=Object.entries(tournamentList).map(([id,t])=>`<option value="${escAttr(id)}" ${id===activeTournament?"selected":""}>${escAttr(t.name||"Torneo")}</option>`).join("");
   bar.innerHTML=`<span class="tb-label">Torneo activo</span><select aria-label="Seleccionar torneo" onchange="switchTournament(this.value)">${options}</select>${user?'<button class="tb-create" onclick="createTournament()">＋ Crear torneo</button>':""}`;
 }
 async function switchTournament(id){
@@ -691,7 +706,7 @@ async function load(){
   }catch(e){
     if(!loaded){
       startupError=true;
-      app.innerHTML='<p class="n">No se pudo conectar con Firebase ('+esc(String(e.message||e))+'). La página está publicada en GitHub, pero necesita conexión con la base de datos para mostrar el torneo. Comprueba la conexión y vuelve a intentarlo.</p><p class="n"><button class="b y" onclick="retryConnection()">Reintentar conexión</button></p>';
+      app.innerHTML='<p class="n">No se pudo conectar con Firebase ('+escAttr(String(e.message||e))+'). La página está publicada en GitHub, pero necesita conexión con la base de datos para mostrar el torneo. Comprueba la conexión y vuelve a intentarlo.</p><p class="n"><button class="b y" onclick="retryConnection()">Reintentar conexión</button></p>';
     }
   }
 }
@@ -822,7 +837,7 @@ function draw(){
         lista.sort((a,b)=>(a[1].o??0)-(b[1].o??0));
         const p0=lista[0][1],fecha=p0.f||"Fecha pendiente",grupo=p0.grupo||"";
         const shareBtn=`<button class="b y" onclick="compartirJornada('${encodeURIComponent(j)}')">📲 Compartir jornada</button>`;
-        return `<section class="fixture-round"><div class="fixture-round-head"><h3>${esc(j)}</h3><div class="fixture-round-meta"><span class="fixture-date-chip">📅 ${esc(fecha)}</span><b>${grupo?"GRUPO "+esc(grupo):"JORNADA DEL TORNEO"}</b></div>${shareBtn}</div>${lista.map(([i,p],pos)=>`<div class="fixture-match">${mw(i,p)}${user?`<div class="fixture-order-tools"><button class="b" title="Subir turno" onclick="moverPartidoJornada('${i}',-1)">⬆️ Subir</button><span>Turno ${pos+1}</span><button class="b" title="Bajar turno" onclick="moverPartidoJornada('${i}',1)">⬇️ Bajar</button></div>`:""}</div>`).join("")}</section>`;
+        return `<section class="fixture-round"><div class="fixture-round-head"><h3>${escAttr(j)}</h3><div class="fixture-round-meta"><span class="fixture-date-chip">📅 ${escAttr(fecha)}</span><b>${grupo?"GRUPO "+escAttr(grupo):"JORNADA DEL TORNEO"}</b></div>${shareBtn}</div>${lista.map(([i,p],pos)=>`<div class="fixture-match">${mw(i,p)}${user?`<div class="fixture-order-tools"><button class="b" title="Subir turno" onclick="moverPartidoJornada('${i}',-1)">⬆️ Subir</button><span>Turno ${pos+1}</span><button class="b" title="Bajar turno" onclick="moverPartidoJornada('${i}',1)">⬇️ Bajar</button></div>`:""}</div>`).join("")}</section>`;
       }).join("");
     }else h+=`<div class="box"><h3>Próximos partidos</h3><p class="n">No hay partidos programados</p></div>`;
     h+=`<div class="fixture-section-title">Resultados <small>PARTIDOS FINALIZADOS</small></div><div class="box">${hec.map(([i,p])=>`<div class="fixture-match">${mw(i,p)}</div>`).join("")||`<p class="n">Aún no hay resultados</p>`}</div>`;
@@ -838,7 +853,9 @@ function draw(){
     h+=`<div class="box"><h3>Mejor jugador del partido</h3>${Object.entries(MV).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="m"><div>${n}</div><span class="sc">${v}</span></div>`).join("")||`<p class="n">Aún no hay elegidos</p>`}</div>`;
   }
   if(tab=="eq2"){
-    h+=groupNames().map(g=>`<h3 class="gt">${g==="LIGA"?"Liga general":"Grupo "+g}</h3>`+(Object.entries(D.equipos).filter(([,e])=>e.g==g).sort((a,b)=>a[1].n.localeCompare(b[1].n)).map(([id,e])=>`<details class="box"><summary>${esc(id)}${e.n} (${(e.j||[]).length} jugadores)</summary>${(e.j||[]).length?`<ol>${e.j.map(j=>`<li>${esc(playerName(j))}${j.dorsal?` <small>· Dorsal #${esc(j.dorsal)}</small>`:""}${playerCarnet(j)?` <small>· Carnet: ${esc(playerCarnet(j))}</small>`:""}</li>`).join("")}</ol>`:`<p class="n">Sin jugadores todavía</p>`}${hist(id)}<span class="ad"><button class="b" onclick="pickImg('${id}',80)">Escudo</button><button class="b" onclick="addJ('${id}')">Agregar jugadores</button><button class="b" onclick="editJ('${id}')">Editar plantilla</button><button class="b" onclick="renEq('${id}')">Cambiar nombre</button><button class="b y" onclick="delEq('${id}')">Borrar equipo</button></span></details>`).join("")||`<p class="n">Sin equipos</p>` )).join("");
+    h+=groupNames().map(g=>`<h3 class="gt">${g==="LIGA"?"Liga general":"Grupo "+g}</h3>`+(Object.entries(D.equipos).filter(([,e])=>e.g==g).sort((a,b)=>a[1].n.localeCompare(b[1].n)).map(([id,e])=>{const J=e.j||[],hue=[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7),ini=escAttr(String(e.n||"?").replace(/[^\p{L}\p{N}]/gu,"").slice(0,2).toUpperCase());
+return `<details class="box tm" style="--h:${hue}"><summary><span class="tm-logo">${esc(id)||ini}</span><span class="tm-name">${escAttr(e.n)}<small>${J.length} jugador${J.length==1?"":"es"}</small></span><span class="tm-go">▾</span></summary>
+${J.length?`<div class="tm-grid">${J.map((x,k)=>{const n=playerName(x),c=playerCarnet(x);return `<button class="tm-p" onclick="perfilJugador('${id}',decodeURIComponent('${encodeURIComponent(n).replace(/'/g,"%27")}'))"><i>${escAttr(x.dorsal||k+1)}</i><span>${escAttr(n)}${c?`<small>Carnet: ${escAttr(c)}</small>`:""}</span></button>`}).join("")}</div>`:`<p class="n">Sin jugadores todavía</p>`}${hist(id)}<span class="ad"><button class="b" onclick="pickImg('${id}',80)">Escudo</button><button class="b" onclick="addJ('${id}')">Agregar jugadores</button><button class="b" onclick="editJ('${id}')">Editar plantilla</button><button class="b" onclick="renEq('${id}')">Cambiar nombre</button><button class="b y" onclick="delEq('${id}')">Borrar equipo</button></span></details>`}).join("")||`<p class="n">Sin equipos</p>` )).join("");
     const pendientes=Object.entries(D.equipos||{}).filter(([,e])=>!groupNames().includes(e.g));
     if(pendientes.length)h+=`<div class="box"><h3>Equipos pendientes de sorteo</h3>${pendientes.map(([id,e])=>`<div class="m">${escAttr(e.n||id)}<small>Sin grupo asignado</small></div>`).join("")}<span class="ad"><button class="b y" onclick="sortearGrupos()">🎲 Sortear ahora</button></span></div>`;
   }
@@ -1227,11 +1244,11 @@ function alin(id){
     const saved=p[side==="l"?"alL":"alV"]||[];
     const slots=Array.from({length:5},(_,i)=>{
       const selected=saved[i]||"";
-      return `<label class="alin-slot"><span>${i+1}. ${i===0?"Portero": "Jugador"}</span><select class="alin-choice" data-side="${side}" data-slot="${i}" onchange="alinRefresh()"><option value="">Seleccionar jugador</option>${J.map(n=>`<option value="${escAttr(n)}" ${selected===n?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+      return `<label class="alin-slot"><span>${i+1}. ${i===0?"Portero": "Jugador"}</span><select class="alin-choice" data-side="${side}" data-slot="${i}" onchange="alinRefresh()"><option value="">Seleccionar jugador</option>${J.map(n=>`<option value="${escAttr(n)}" ${selected===n?"selected":""}>${escAttr(n)}</option>`).join("")}</select></label>`;
     }).join("");
-    return `<section class="alin-team" data-team="${side}"><div class="alin-team-head"><div><h3>${esc(e.n||"Equipo")}</h3><span class="alin-count">${J.length} de 12 jugadores en plantilla</span></div><span class="alin-number">5</span></div>${J.length?`<div class="alin-slots">${slots}</div><div class="alin-summary"><b>Suplentes (se completan automáticamente)</b><div class="alin-subs" data-subs="${side}">Selecciona los cinco titulares.</div></div>`:`<p class="hint">Este equipo todavía no tiene jugadores en plantilla. Agrega los 12 en Equipos y plantillas.</p>`}</section>`;
+    return `<section class="alin-team" data-team="${side}"><div class="alin-team-head"><div><h3>${escAttr(e.n||"Equipo")}</h3><span class="alin-count">${J.length} de 12 jugadores en plantilla</span></div><span class="alin-number">5</span></div>${J.length?`<div class="alin-slots">${slots}</div><div class="alin-summary"><b>Suplentes (se completan automáticamente)</b><div class="alin-subs" data-subs="${side}">Selecciona los cinco titulares.</div></div>`:`<p class="hint">Este equipo todavía no tiene jugadores en plantilla. Agrega los 12 en Equipos y plantillas.</p>`}</section>`;
   };
-  ov.innerHTML=`<div class="alin-modal" onclick="event.stopPropagation()"><div class="alin-top"><div><span class="alin-kicker">TORNEO DE REGLA</span><h2>⚽ Alineación del partido</h2></div><button class="alin-close" onclick="ov.className=''" aria-label="Cerrar">✕</button></div><p class="hint">${esc(nm(p.l))} vs ${esc(nm(p.v))}. Elige solamente los cinco titulares; los demás jugadores de la plantilla aparecerán como suplentes automáticamente.</p>${team("l")}${team("v")}<div class="alin-actions"><button class="b" onclick="ov.className=''">Cancelar</button><button class="b y" onclick="guardarAlin('${id}')">Guardar alineaciones</button></div></div>`;
+  ov.innerHTML=`<div class="alin-modal" onclick="event.stopPropagation()"><div class="alin-top"><div><span class="alin-kicker">TORNEO DE REGLA</span><h2>⚽ Alineación del partido</h2></div><button class="alin-close" onclick="ov.className=''" aria-label="Cerrar">✕</button></div><p class="hint">${escAttr(nm(p.l))} vs ${escAttr(nm(p.v))}. Elige solamente los cinco titulares; los demás jugadores de la plantilla aparecerán como suplentes automáticamente.</p>${team("l")}${team("v")}<div class="alin-actions"><button class="b" onclick="ov.className=''">Cancelar</button><button class="b y" onclick="guardarAlin('${id}')">Guardar alineaciones</button></div></div>`;
   ov.className="on";
   alinRefresh();
 }
@@ -1250,7 +1267,7 @@ function alinRefresh(){
       const teamId=match?match[side]:null;
       const roster=((D.equipos[teamId]?.j)||[]).map(playerName);
       const rest=roster.filter(n=>!chosen.includes(n));
-      sub.innerHTML=rest.length?rest.map(n=>`<span class="alin-chip">${esc(n)}</span>`).join(""):`<span class="alin-empty">No quedan suplentes</span>`;
+      sub.innerHTML=rest.length?rest.map(n=>`<span class="alin-chip">${escAttr(n)}</span>`).join(""):`<span class="alin-empty">No quedan suplentes</span>`;
     }
   }
 }

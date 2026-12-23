@@ -550,6 +550,9 @@ details.box.tm{padding:0;border:0;border-radius:18px;background:#fff;color:#0b16
 .tm-p small{display:block;font-size:10px;font-weight:500;color:#5a6788}
 .tm>.box,.tm>.n{margin:0 12px 12px}.tm>.ad{padding:0 12px 12px}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b6b3a">
+<link rel="apple-touch-icon" href="icono-192.png">
 </head>
 <body>
 <header><button class="menu-trigger" onclick="toggleMenu(true)" aria-label="Abrir menú">☰</button><svg viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="2"><rect x="8" y="8" width="384" height="114"/><line x1="200" y1="8" x2="200" y2="122"/><circle cx="200" cy="65" r="28"/><path d="M8 35a30 30 0 0 1 0 60M392 35a30 30 0 0 0 0 60"/></svg><div id="lg"></div><h1>Torneo de Regla</h1><p>Torneo Jhonnet Stalin · Futsal en vivo</p></header>
@@ -672,13 +675,52 @@ async function createTournament(){
 async function fresh(){
   if(rt&&Date.now()>exp-60000){
     const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+rt});
-    const j=await r.json();tok=j.id_token;rt=j.refresh_token;exp=Date.now()+j.expires_in*1000;
+    const j=await r.json();if(!j.id_token)throw new Error("Error 401");
+    tok=j.id_token;rt=j.refresh_token;exp=Date.now()+j.expires_in*1000;guardarSesion();
   }
 }
-async function api(m,p,b){
-  p=assetPath(p);
-  if(m!="GET"&&(p.indexOf("torneo")==0||p.indexOf("torneos/")==0)&&!undoing){if(Date.now()-snapT>6000&&last){UNDO.push(last);if(UNDO.length>15)UNDO.shift()}snapT=Date.now()}
-  if(m!="GET")await fresh();
+// ===== Modo sin conexión =====
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let COLA=LS.get("tr_cola",[]),enviando=false,errorEnvio="";
+function guardarSesion(){LS.set("tr_sesion",user?{user,tok,rt,exp}:null)}
+function aplicar(arbol,op){
+  const poner=(ruta,val)=>{const s=ruta.split("/").filter(Boolean);let o=arbol;
+    for(let i=0;i<s.length-1;i++){if(!o[s[i]]||typeof o[s[i]]!=="object"){if(val===null)return;o[s[i]]={}}o=o[s[i]]}
+    const k=s[s.length-1];if(val===null)delete o[k];else o[k]=JSON.parse(JSON.stringify(val))};
+  if(op.m==="PATCH")Object.entries(op.b||{}).forEach(([k,v])=>poner(op.p+"/"+k,v));
+  else poner(op.p,op.m==="DELETE"?null:op.b);
+}
+const bajar=(o,p)=>p.split("/").reduce((a,k)=>a==null?null:a[k]??null,o);
+function conOps(p,val,ops){
+  const arbol={},s=p.split("/");let o=arbol;
+  s.slice(0,-1).forEach(k=>o=o[k]={});
+  if(val!==null)o[s[s.length-1]]=JSON.parse(JSON.stringify(val));
+  ops.forEach(op=>aplicar(arbol,op));
+  return bajar(arbol,p);
+}
+function estado(){
+  let e=document.getElementById("estadoRed");
+  if(!e){e=document.createElement("div");e.id="estadoRed";e.style.cssText="position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9999;padding:6px 12px;border-radius:20px;font:bold 12px sans-serif;color:#fff;box-shadow:0 2px 8px #0006";e.onclick=()=>enviarCola();document.body.appendChild(e)}
+  const n=COLA.length;
+  e.style.display=n||!navigator.onLine?"block":"none";
+  e.style.background=errorEnvio?"#b3261e":"#a15c00";
+  e.textContent=n?"⏳ "+n+" cambio(s) pendiente(s) de subir"+(errorEnvio?" · "+errorEnvio:""):"📴 Sin conexión";
+}
+async function enviarCola(){
+  if(enviando||!COLA.length||!navigator.onLine){estado();return}
+  enviando=true;let subidos=0;
+  try{
+    while(COLA.length){
+      const op=COLA[0];await fresh();
+      await red(op.m,op.p,op.b);
+      Object.keys(localStorage).filter(k=>k.startsWith("tr_c:")).forEach(k=>{const p=k.slice(5);if(op.p===p||op.p.startsWith(p+"/")||p.startsWith(op.p+"/"))LS.set(k,conOps(p,LS.get(k,null),[op]))});
+      COLA.shift();LS.set("tr_cola",COLA);subidos++;errorEnvio="";estado();
+    }
+  }catch(e){errorEnvio=/40[13]/.test(e.message)?"sal y entra otra vez como administrador":""}
+  enviando=false;estado();
+  if(subidos&&!COLA.length){await load();const t=document.getElementById("estadoRed");t.style.display="block";t.style.background="#0b6b3a";t.textContent="✅ Todo actualizado";setTimeout(estado,4000)}
+}
+async function red(m,p,b){
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),20000);
   let r;
@@ -691,6 +733,30 @@ async function api(m,p,b){
   if(!r.ok)throw new Error("Error "+r.status+" de Firebase");
   return r.json();
 }
+async function api(m,p,b){
+  p=assetPath(p);
+  if(m!="GET"&&(p.indexOf("torneo")==0||p.indexOf("torneos/")==0)&&!undoing){if(Date.now()-snapT>6000&&last){UNDO.push(last);if(UNDO.length>15)UNDO.shift()}snapT=Date.now()}
+  if(m=="GET"){
+    let v=LS.get("tr_c:"+p,undefined);
+    if(v===undefined||(navigator.onLine&&!COLA.length)){
+      try{const n=await red(m,p);LS.set("tr_c:"+p,n);v=n}catch(e){if(v===undefined)throw e}
+    }
+    return conOps(p,v,COLA);
+  }
+  if(!rt)throw new Error("Entra como administrador");
+  let res=b;
+  if(m=="POST"){const k="-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);p+="/"+k;m="PUT";res={name:k}}
+  COLA.push({m,p,b});
+  if(!LS.set("tr_cola",COLA)){COLA.pop();throw new Error("No hay espacio en el teléfono")}
+  estado();setTimeout(enviarCola,0);
+  return res===undefined?null:res;
+}
+window.addEventListener("online",enviarCola);
+window.addEventListener("offline",estado);
+setInterval(enviarCola,10000);
+(()=>{const s=LS.get("tr_sesion",null);if(s){user=s.user;tok=s.tok;rt=s.rt;exp=s.exp}})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+setTimeout(()=>{estado();enviarCola()},0);
 let startupError=false;
 async function load(){
   try{
@@ -1355,12 +1421,12 @@ function menuLineups(){
 }
 function go(t){tab=t;draw()}
 async function login(){
-  if(user){user=null;tok=null;rt=null;draw();renderTournamentBar();return}
+  if(user){if(COLA.length){alert("Hay cambios sin subir. Conéctate antes de salir.");return}user=null;tok=null;rt=null;guardarSesion();draw();renderTournamentBar();return}
   const c=q("Correo");if(!c)return;const p=q("Contraseña");if(!p)return;
   try{
     const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:c,password:p,returnSecureToken:true})});
     const j=await r.json();if(!j.idToken)throw 0;
-    tok=j.idToken;rt=j.refreshToken;exp=Date.now()+j.expiresIn*1000;user=c;draw();renderTournamentBar();
+    tok=j.idToken;rt=j.refreshToken;exp=Date.now()+j.expiresIn*1000;user=c;guardarSesion();errorEnvio="";enviarCola();draw();renderTournamentBar();
   }catch(e){alert("No se pudo entrar. Revisa el correo, la contraseña y tu conexión.")}
 }
 async function faltantes(g,nuevos){

@@ -1574,8 +1574,7 @@ async function generarCalendarioChampions(){
   if(!confirm("Calendario validado: "+n+" equipos, 8 partidos por equipo, "+total+" partidos, 4 por día durante "+n+" días. No hay rivales repetidos ni equipos jugando dos veces el mismo día. ¿Guardar calendario?"))return;
   try{await api("PATCH",P("partidos"),U);await api("PATCH",P("cfg"),{...(D.cfg||{}),championsReady:true,partidosEquipo:8,partidosDia:4,diasLiguilla:n});await load();alert("¡Calendario Champions creado! Cada equipo tiene 8 rivales distintos y juega como máximo una vez por día.")}catch(e){alert("No se pudo guardar el calendario Champions. Revisa la conexión.")}
 }
-async 
-async async function reorganizarDescansos(){
+async function reorganizarDescansos(){
   if(!user){alert("Solo el administrador puede reorganizar el calendario.");return}
   const entries=Object.entries(D.partidos||{}).filter(([,p])=>p.fase!=="eliminatoria"&&p.l&&p.v);
   if(entries.length<2){alert("No hay suficientes partidos para reorganizar.");return}
@@ -1644,7 +1643,7 @@ async async function reorganizarDescansos(){
   catch(e){alert("No se pudo guardar la reorganización. No vuelvas a pulsar; revisa la conexión y comprueba el calendario.");}
 }
 
-function calendario(){
+async function calendario(){
   if(Object.keys(D.equipos).length<2){alert("Primero agrega equipos.");return}
   const horas=["4:30 pm","5:00 pm","5:30 pm","6:00 pm"];
   const lugar=q("Lugar de los partidos","Cancha de Regla");if(lugar===null)return;

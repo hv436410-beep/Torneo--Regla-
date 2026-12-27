@@ -1576,72 +1576,100 @@ async function generarCalendarioChampions(){
 }
 async function reorganizarDescansos(){
   if(!user){alert("Solo el administrador puede reorganizar el calendario.");return}
-  const entries=Object.entries(D.partidos||{}).filter(([,p])=>p.fase!=="eliminatoria"&&p.l&&p.v);
-  if(entries.length<2){alert("No hay suficientes partidos para reorganizar.");return}
+  const entries=Object.entries(D.partidos||{}).filter(([,p])=>p.fase==="champions"&&p.l&&p.v);
+  if(entries.length!==68){alert("Este formato Champions debe tener exactamente 68 partidos (17 equipos × 8 partidos ÷ 2). Se encontraron "+entries.length+". No se guardó ningún cambio.");return}
   if(entries.some(([,p])=>p.gl!=null||p.e==="v")){alert("Para proteger el torneo, esta herramienta solo funciona antes de comenzar los partidos.");return}
   const ordenados=entries.sort((a,b)=>(a[1].o??1e9)-(b[1].o??1e9));
   const primeraJornada=ordenados[0][1].jornada||"";
   const primera=ordenados.filter(([,p])=>(p.jornada||"")===primeraJornada);
-  if(!primera.length){alert("No se pudo identificar la primera jornada.");return}
+  if(primera.length!==4){alert("No se pudo identificar la primera jornada: debe contener exactamente 4 partidos. No se guardó ningún cambio.");return}
   const fechaTxt=primera[0][1].f||"";
   const dm=fechaTxt.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
   if(!dm){alert("La primera jornada debe tener una fecha válida para conservarla.");return}
   const base=new Date(+dm[3],+dm[2]-1,+dm[1]);
   if(Number.isNaN(base.getTime())){alert("La fecha de la primera jornada no es válida.");return}
-  const restantes=ordenados.filter(([id])=>!primera.some(([pid])=>pid===id));
-  if(!restantes.length){alert("No hay más jornadas que reorganizar.");return}
-  const parseRound=p=>{
-    const j=String(p.jornada||"");
-    const r=j.match(/Jornada\s+(\d+)/i),b=j.match(/Bloque\s+(\d+)/i);
-    const g=j.match(/Grupo\s+([A-Z0-9]+)/i);
-    return {r:r?+r[1]:999,b:b?+b[1]:1,g:g?g[1]:""};
-  };
-  // Prioriza el avance por ronda y alterna grupos para evitar concentrar muchos días en un solo grupo.
-  restantes.sort((a,b)=>{
-    const x=parseRound(a[1]),y=parseRound(b[1]);
-    return x.r-y.r||x.b-y.b||x.g.localeCompare(y.g)||((a[1].o??0)-(b[1].o??0));
-  });
-  const dias=[];
-  const lastPlayed={};
-  primera.forEach(([,p])=>{lastPlayed[p.l]=0;lastPlayed[p.v]=0});
-  let pendientes=restantes.slice(),dia=1,guard=0;
-  const limiteIteraciones=pendientes.length*4+10;
-  while(pendientes.length&&guard++<limiteIteraciones){
-    const ocupados=new Set(),seleccion=[],ayer=dia===1?new Set(primera.flatMap(([,p])=>[p.l,p.v])):new Set(dias[dias.length-1].teams);
-    // Prioriza a quienes llevan más tiempo esperando, sin repetir equipos en días consecutivos.
-    const candidatos=pendientes.map(x=>({x,espera:Math.min(lastPlayed[x[1].l]??-999,lastPlayed[x[1].v]??-999),orden:x[1].o??1e9}));
-    candidatos.sort((a,b)=>a.espera-b.espera||a.orden-b.orden);
-    for(const c of candidatos){
-      const p=c.x[1];
-      if(seleccion.length>=4)break;
-      if(ayer.has(p.l)||ayer.has(p.v)||ocupados.has(p.l)||ocupados.has(p.v))continue;
-      seleccion.push(c.x);ocupados.add(p.l);ocupados.add(p.v);
-    }
-    if(!seleccion.length){
-      // Si todos los partidos pendientes chocan con los equipos del día anterior, deja un día libre.
-      dias.push({matches:[],teams:new Set()});dia++;continue;
-    }
-    const ids=new Set(seleccion.map(x=>x[0]));
-    pendientes=pendientes.filter(x=>!ids.has(x[0]));
-    seleccion.forEach(([,p])=>{lastPlayed[p.l]=dia;lastPlayed[p.v]=dia});
-    dias.push({matches:seleccion,teams:ocupados});dia++;
+  const firstIds=new Set(primera.map(([id])=>id));
+  const restantes=ordenados.filter(([id])=>!firstIds.has(id));
+  if(restantes.length!==64){alert("Se esperaban 64 partidos después de la primera jornada. No se guardó ningún cambio.");return}
+
+  // Las jornadas existentes son el punto de partida: cuatro partidos por jornada.
+  const byRound=new Map();
+  restantes.forEach(x=>{const k=x[1].jornada||"Sin jornada";if(!byRound.has(k))byRound.set(k,[]);byRound.get(k).push(x)});
+  let days=[...byRound.values()].sort((a,b)=>Math.min(...a.map(x=>x[1].o??1e9))-Math.min(...b.map(x=>x[1].o??1e9)));
+  if(days.length!==16||days.some(d=>d.length!==4)){
+    alert("El calendario actual no tiene 16 jornadas restantes de 4 partidos cada una. No se guardó ningún cambio para proteger los enfrentamientos.");return;
   }
-  if(pendientes.length){alert("No se pudo completar la reorganización automáticamente. No se guardó ningún cambio.");return}
+  const teams=[...new Set(entries.flatMap(([,p])=>[p.l,p.v]))];
+  if(teams.length!==17){alert("Se esperaban 17 equipos distintos y se encontraron "+teams.length+". No se guardó ningún cambio.");return}
+  const appearances=Object.fromEntries(teams.map(t=>[t,0]));
+  entries.forEach(([,p])=>{appearances[p.l]++;appearances[p.v]++});
+  if(teams.some(t=>appearances[t]!==8)){alert("La validación encontró equipos que no tienen exactamente 8 partidos. No se guardó ningún cambio.");return}
+  const validDay=day=>{const s=new Set();for(const [,p] of day){if(s.has(p.l)||s.has(p.v))return false;s.add(p.l);s.add(p.v)}return true};
+  if(!validDay(primera)||days.some(d=>!validDay(d))){alert("Hay una jornada actual con un equipo repetido. No se guardó ningún cambio.");return}
+
+  // La primera jornada queda bloqueada. El resto se optimiza intercambiando partidos
+  // entre días, sin cambiar ningún enfrentamiento ni permitir dos partidos por equipo/día.
+  const firstTeams=new Set(primera.flatMap(([,p])=>[p.l,p.v]));
+  const score=ds=>{
+    const played=Object.fromEntries(teams.map(t=>[t,[]]));
+    primera.forEach(([,p])=>{played[p.l].push(0);played[p.v].push(0)});
+    ds.forEach((day,di)=>day.forEach(([,p])=>{played[p.l].push(di+1);played[p.v].push(di+1)}));
+    let cost=0;
+    for(const t of teams){
+      const a=played[t].sort((x,y)=>x-y),debut=a[0];
+      if(debut>2)cost+=10000+(debut-2)*1000;
+      for(let i=1;i<a.length;i++){
+        const gap=a[i]-a[i-1];
+        if(gap===1)cost+=35;
+        else if(gap===2)cost+=0;
+        else if(gap===3)cost+=2;
+        else cost+=8+(gap-4)*5;
+      }
+    }
+    return cost;
+  };
+  const cloneDays=ds=>ds.map(d=>d.slice());
+  let best=cloneDays(days),bestScore=score(best),current=cloneDays(days),currentScore=bestScore;
+  // Varias reinicializaciones y swaps válidos para buscar una distribución equilibrada.
+  for(let restart=0;restart<5;restart++){
+    let work=restart?cloneDays(best):cloneDays(days),workScore=score(work);
+    for(let it=0;it<18000;it++){
+      const a=Math.floor(Math.random()*16),b=Math.floor(Math.random()*16);
+      if(a===b)continue;
+      const ia=Math.floor(Math.random()*4),ib=Math.floor(Math.random()*4);
+      const A=work[a][ia],B=work[b][ib];
+      const da=work[a].filter((_,i)=>i!==ia),db=work[b].filter((_,i)=>i!==ib);
+      const usedA=new Set(da.flatMap(([,p])=>[p.l,p.v]));
+      const usedB=new Set(db.flatMap(([,p])=>[p.l,p.v]));
+      if(usedA.has(B[1].l)||usedA.has(B[1].v)||usedB.has(A[1].l)||usedB.has(A[1].v))continue;
+      work[a][ia]=B;work[b][ib]=A;
+      const next=score(work),temp=restart?Math.max(.25,7*(1-it/18000)):Math.max(.2,5*(1-it/18000));
+      if(next<=workScore||Math.random()<Math.exp((workScore-next)/temp)){workScore=next}
+      else{work[a][ia]=A;work[b][ib]=B}
+      if(workScore<bestScore){bestScore=workScore;best=cloneDays(work)}
+    }
+  }
+  // Verificación final: todos debutan antes o durante la tercera jornada.
+  const debut={};teams.forEach(t=>debut[t]=99);
+  primera.forEach(([,p])=>{debut[p.l]=1;debut[p.v]=1});
+  best.forEach((day,di)=>day.forEach(([,p])=>{debut[p.l]=Math.min(debut[p.l],di+2);debut[p.v]=Math.min(debut[p.v],di+2)}));
+  const late=teams.filter(t=>debut[t]>3);
+  if(late.length){alert("No se encontró una distribución que garantice el debut de los 17 equipos en las tres primeras jornadas. No se guardó ningún cambio. El calendario original sigue intacto.");return}
+  if(best.some(d=>d.length!==4||!validDay(d))){alert("La validación final detectó un conflicto. No se guardó ningún cambio.");return}
   const fmt=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
-  const cambios={};
-  let nuevoOrden=Math.max(0,...entries.map(([,p])=>p.o||0));
-  // Preserve every field in the first jornada, including its date, times and order.
-  dias.forEach((day,i)=>{
-    const fecha=new Date(base);fecha.setDate(fecha.getDate()+i+1);
-    day.matches.forEach(([id,p],pos)=>{
-      const hora=["4:30 pm","5:00 pm","5:30 pm","6:00 pm"][pos];
-      cambios[id]={...p,f:fmt(fecha),h:p.h||hora,o:++nuevoOrden};
+  const changes={};
+  let order=Math.max(0,...primera.map(([,p])=>p.o||0));
+  const hours=["4:30 pm","5:00 pm","5:30 pm","6:00 pm"];
+  best.forEach((day,di)=>{
+    const date=new Date(base);date.setDate(date.getDate()+di+1);
+    day.forEach(([id,p],pos)=>{
+      changes[id]={...p,f:fmt(date),h:hours[pos],jornada:"Champions · Jornada "+(di+2),o:++order};
     });
   });
-  const totalDias=dias.length+1;
-  if(!confirm("Se reorganizarán "+restantes.length+" partidos en "+totalDias+" días de calendario. La primera jornada de hoy quedará intacta; no cambiarán rivales, jornadas, resultados, equipos ni estadísticas. Se evitará que un equipo juegue en días consecutivos. ¿Continuar?"))return;
-  try{await api("PATCH",P("partidos"),cambios);await load();alert("Calendario reorganizado. La primera jornada quedó intacta y se conservaron todos los enfrentamientos.");}
-  catch(e){alert("No se pudo guardar la reorganización. No vuelvas a pulsar; revisa la conexión y comprueba el calendario.");}
+  const summary="Calendario optimizado: 17 equipos, 68 partidos y 17 jornadas de 4 partidos. La jornada 1 queda exactamente igual. Los 17 equipos debutan en las tres primeras jornadas. Se conservarán todos los rivales y se buscará un día de descanso entre partidos; cuando no sea posible, el algoritmo minimiza las esperas largas. Puntuación de equilibrio: "+bestScore+". ¿Guardar la nueva distribución?";
+  if(!confirm(summary))return;
+  try{await api("PATCH",P("partidos"),changes);await load();alert("¡Calendario reorganizado! Se mantuvo intacta la primera jornada y se conservaron los 68 enfrentamientos. Todos los equipos debutan en las tres primeras jornadas.");}
+  catch(e){alert("No se pudo guardar la reorganización. Comprueba la conexión antes de volver a intentarlo.");}
 }
 
 async function calendario(){

@@ -1033,7 +1033,7 @@ function mw(id,p){
     const faltas= B("＋ Falta · "+L1,`falta('${id}','l',1)`,"lc-btn")+B("＋ Falta · "+V1,`falta('${id}','v',1)`,"lc-btn")+B("− Quitar · "+L1,`falta('${id}','l',-1)`,"lc-btn lc-muted")+B("− Quitar · "+V1,`falta('${id}','v',-1)`,"lc-btn lc-muted");
     const tarjetas= B("🟨 Amarilla · "+L1,`evt('${id}','am','l')`,"lc-btn lc-yellow")+B("🟨 Amarilla · "+V1,`evt('${id}','am','v')`,"lc-btn lc-yellow")+B("🟥 Roja · "+L1,`evt('${id}','roja','l')`,"lc-btn lc-red")+B("🟥 Roja · "+V1,`evt('${id}','roja','v')`,"lc-btn lc-red");
     const relojBtns=B(p.run?"Ⅱ  Pausar reloj":"▶  Iniciar reloj",`reloj('${id}')`,"lc-btn lc-primary")+(t==1?B("Pasar al 2.º tiempo  →",`seg('${id}')`,"lc-btn lc-secondary"):"")+B("Ajustar duración",`dur('${id}')`,"lc-btn lc-muted");
-    const extras=B("Tiempo muerto · "+L1,`tmuerto('${id}','l')`,"lc-btn")+B("Tiempo muerto · "+V1,`tmuerto('${id}','v')`,"lc-btn")+B("Deshacer último evento",`quitaEv('${id}')`,"lc-btn lc-muted")+B("Alineaciones",`alin('${id}')`,"lc-btn lc-muted")+B("Mejor jugador",`mvp('${id}')`,"lc-btn lc-muted")+B("Finalizar partido",`termina('${id}')`,"lc-btn lc-finish");
+    const extras=B("Tiempo muerto · "+L1,`tmuerto('${id}','l')`,"lc-btn")+B("Tiempo muerto · "+V1,`tmuerto('${id}','v')`,"lc-btn")+B("Deshacer último evento",`quitaEv('${id}')`,"lc-btn lc-muted")+B("Alineaciones",`alin('${id}')`,"lc-btn lc-muted")+B("Mejor jugador",`mvp('${id}')`,"lc-btn lc-muted")+B("Suspender y devolver a pendiente",`suspenderPartido('${id}')`,"lc-btn lc-muted")+B("Finalizar partido",`termina('${id}')`,"lc-btn lc-finish");
     A=`<div class="live-console"><div class="lc-head"><div><b>Consola del partido</b><small>Controles del administrador · cambios en directo</small></div><span class="lc-live-dot">EN VIVO</span></div>${grupo("REGISTRAR GOL",gol,"lc-goals")}${grupo("CONTROL DE FALTAS",faltas)}${grupo("TARJETAS",tarjetas)}${grupo("RELOJ Y PERÍODOS",relojBtns)}${grupo("OTRAS ACCIONES",extras,"lc-extra")}</div>`;
   }else{
     A=B("Alineaciones",`alin('${id}')`)+(fn?"":B("Iniciar partido",`ini('${id}')`))+(fn?B("Editar resultado",`res('${id}')`)+B("Mejor jugador",`mvp('${id}')`):B("Editar fecha y lugar",`editP('${id}')`))+B("Borrar",`del('partidos','${id}')`,"y");
@@ -1058,6 +1058,12 @@ function mw(id,p){
 }
 function ini(id){if(confirm("¿Iniciar el partido? Se mostrará en vivo con marcador 0 - 0."))W("PATCH","partidos/"+id,{e:"v",gl:0,gv:0,t:1,run:false,base:0})}
 function termina(id){if(confirm("¿Terminar el partido? Quedará como resultado final."))W("PATCH","partidos/"+id,{e:"f",run:false})}
+function suspenderPartido(id){
+  const p=D.partidos[id];if(!p)return;
+  if(!confirm("¿Suspender este partido y devolverlo a PENDIENTE? Se quitará el estado EN VIVO y el marcador provisional. Se conservarán los equipos, fecha, hora y jornada."))return;
+  const reset={e:"p",gl:null,gv:null,run:false,base:0,ts:null,t:1,ev:[],fl1:0,fv1:0,fl2:0,fv2:0,ml1:0,mv1:0,ml2:0,mv2:0,aL:[],aV:[],rL:[],rV:[],asL:[],asV:[],gL:[],gV:[],mj:null};
+  W("PATCH","partidos/"+id,reset);
+}
 function reloj(id){const p=D.partidos[id];W("PATCH","partidos/"+id,p.run?{run:false,base:el(p)}:{run:true,ts:Date.now()})}
 function seg(id){if(confirm("¿Pasar al 2.º tiempo? Se reinicia el reloj y las faltas cuentan desde cero."))W("PATCH","partidos/"+id,{t:2,run:false,base:0})}
 function falta(id,s,d){const p=D.partidos[id],k="f"+s+(p.t||1);W("PATCH","partidos/"+id,{[k]:Math.max(0,(p[k]||0)+d)})}

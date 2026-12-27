@@ -250,6 +250,27 @@ footer{padding-bottom:28px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 
+/* Alineaciones premium: dos clubes enfrentados, con roles visibles */
+.alin-public-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.alin-public-grid .alin-lineup-card{margin:0}@media(max-width:520px){.alin-public-grid{grid-template-columns:1fr}}
+.alin-modal{max-width:760px;background:#f5f7f8;color:#14231c}
+.alin-team{padding:14px;border:1px solid #d9e1e8;border-radius:16px;background:linear-gradient(145deg,#fff,#f4f7fa);box-shadow:0 8px 22px #102b3a12}
+.alin-team[data-team="l"]{border-top:4px solid #176b4b}
+.alin-team[data-team="v"]{border-top:4px solid #285c9b}
+.alin-team-head h3{font-size:17px;color:#142d42}
+.alin-number{background:#152f43;color:#e8f3ff}
+.alin-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.alin-role{display:flex;flex-direction:column;gap:5px;padding:9px;border-radius:11px;background:#edf2f6;color:#344b5c;font-size:11px;font-weight:850}
+.alin-role select{width:100%;min-width:0;border:1px solid #cbd7e0;border-radius:8px;padding:9px;background:white;color:#173248;font-size:12px;font-weight:750}
+.alin-lineup-card{margin-top:12px;padding:12px;border:1px solid #dce4eb;border-radius:13px;background:#fff}
+.alin-lineup-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#233e52;font-size:12px;font-weight:950;text-transform:uppercase;letter-spacing:.5px}
+.alin-player-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 4px;border-top:1px solid #edf1f4;color:#243746;font-size:13px;font-weight:750}
+.alin-player-row:first-of-type{border-top:0}
+.alin-player-tags{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.alin-tag{padding:4px 7px;border-radius:20px;background:#e8f1f7;color:#234a65;font-size:10px;font-weight:950}
+.alin-tag.captain{background:#fff0c7;color:#805300}
+.alin-tag.keeper{background:#e1f5e9;color:#17633c}
+.alin-emptyline{padding:9px 2px;color:#87939c;font-size:12px}
+@media(max-width:430px){.alin-role-grid{grid-template-columns:1fr}.alin-modal{padding:12px}.alin-player-row{font-size:12px}}
 /* Selector rápido: cinco titulares y suplentes automáticos */
 .alin-modal{max-height:92vh;overflow:auto}
 .alin-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -1140,7 +1161,7 @@ async function verSp(id){
   catch(e){ov.innerHTML=`<b>${n}</b><small>No se pudo cargar la foto. Toca para cerrar</small>`}
 }
 const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-const alv=p=>(p.alL||p.alV||p.suplL||p.suplV)?`<details class="ev"><summary>Alineaciones</summary><div><b>${nm(p.l)} · Titulares:</b> ${(p.alL||[]).join(", ")||"—"}</div><div><b>${nm(p.l)} · Suplentes:</b> ${(p.suplL||[]).join(", ")||"—"}</div><div><b>${nm(p.v)} · Titulares:</b> ${(p.alV||[]).join(", ")||"—"}</div><div><b>${nm(p.v)} · Suplentes:</b> ${(p.suplV||[]).join(", ")||"—"}</div></details>`:"";
+const alv=p=>((p.alL||p.alV||p.suplL||p.suplV)?`<details class="ev"><summary>📋 Alineaciones</summary><div class="alin-public-grid">${["l","v"].map(side=>{const starters=p[side==="l"?"alL":"alV"]||[],subs=p[side==="l"?"suplL":"suplV"]||[],keeper=p[side==="l"?"porteroL":"porteroV"]||starters[0]||"",captain=p[side==="l"?"capitanL":"capitanV"]||"";const row=n=>`<div class="alin-player-row"><span>${escAttr(n)}</span><span class="alin-player-tags">${n===keeper?'<span class="alin-tag keeper">🧤 Portero</span>':''}${n===captain?'<span class="alin-tag captain">C · Capitán</span>':''}</span></div>`;return `<section class="alin-lineup-card"><div class="alin-lineup-title">${escAttr(nm(p[side]))}</div><b>🟢 Titulares</b>${starters.length?starters.map(row).join(""):'<div class="alin-emptyline">Sin titulares registrados</div>'}<b style="display:block;margin-top:10px">Suplentes</b>${subs.length?subs.map(row).join(""):'<div class="alin-emptyline">Sin suplentes registrados</div>'}</section>`}).join("")}</div></details>`:"");
 function spons(){
   const S=Object.entries(D.patro||{});if(!S.length)return"";
   return `<div class="spb"><small>Patrocinan</small><div class="spr">${S.map(([id,x])=>`<div class="spi"${imgs["s_"+id]?` onclick="verSp('${id}')"`:""}>${imgs["s_"+id]?`<img src="${imgs["s_"+id]}">`:""}<b>${x.n}</b></div>`).join("")}</div></div>`;
@@ -1310,19 +1331,16 @@ function compartirFicha(id){
 }
 function alin(id){
   const p=D.partidos[id];if(!p)return;alinCurrentId=id;
-  const sides=["l","v"];
   const team=(side)=>{
-    const e=D.equipos[p[side]]||{},J=(e.j||[]).map(playerName);
-    const saved=p[side==="l"?"alL":"alV"]||[];
-    const slots=Array.from({length:5},(_,i)=>{
-      const selected=saved[i]||"";
-      return `<label class="alin-slot"><span>${i+1}. ${i===0?"Portero": "Jugador"}</span><select class="alin-choice" data-side="${side}" data-slot="${i}" onchange="alinRefresh()"><option value="">Seleccionar jugador</option>${J.map(n=>`<option value="${escAttr(n)}" ${selected===n?"selected":""}>${escAttr(n)}</option>`).join("")}</select></label>`;
-    }).join("");
-    return `<section class="alin-team" data-team="${side}"><div class="alin-team-head"><div><h3>${escAttr(e.n||"Equipo")}</h3><span class="alin-count">${J.length} de 12 jugadores en plantilla</span></div><span class="alin-number">5</span></div>${J.length?`<div class="alin-slots">${slots}</div><div class="alin-summary"><b>Suplentes (se completan automáticamente)</b><div class="alin-subs" data-subs="${side}">Selecciona los cinco titulares.</div></div>`:`<p class="hint">Este equipo todavía no tiene jugadores en plantilla. Agrega los 12 en Equipos y plantillas.</p>`}</section>`;
+    const e=D.equipos[p[side]]||{},J=(e.j||[]).map(playerName),saved=p[side==="l"?"alL":"alV"]||[];
+    const keeper=p[side==="l"?"porteroL":"porteroV"]||saved[0]||"";
+    const captain=p[side==="l"?"capitanL":"capitanV"]||"";
+    const options=(selected)=>`<option value="">Seleccionar jugador</option>${J.map(n=>`<option value="${escAttr(n)}" ${selected===n?"selected":""}>${escAttr(n)}</option>`).join("")}`;
+    const slots=Array.from({length:5},(_,i)=>{const selected=saved[i]||"";return `<label class="alin-slot"><span>${i+1}. ${i===0?"Portero / titular":"Jugador titular"}</span><select class="alin-choice" data-side="${side}" data-slot="${i}" onchange="alinRefresh()"><option value="">Seleccionar jugador</option>${J.map(n=>`<option value="${escAttr(n)}" ${selected===n?"selected":""}>${escAttr(n)}</option>`).join("")}</select></label>`}).join("");
+    return `<section class="alin-team" data-team="${side}"><div class="alin-team-head"><div><h3>${escAttr(e.n||"Equipo")}</h3><span class="alin-count">${J.length} jugadores en plantilla</span></div><span class="alin-number">5</span></div>${J.length?`<div class="alin-role-grid"><label class="alin-role">🧤 Portero<select class="alin-role-select" data-role="${side}" data-kind="keeper">${options(keeper)}</select></label><label class="alin-role">© Capitán<select class="alin-role-select" data-role="${side}" data-kind="captain">${options(captain)}</select></label></div><div class="alin-slots">${slots}</div><div class="alin-summary"><b>Suplentes (automáticos)</b><div class="alin-subs" data-subs="${side}">Selecciona los cinco titulares.</div></div>`:`<p class="hint">Este equipo todavía no tiene jugadores en plantilla. Agrega los jugadores en Equipos y plantillas.</p>`}</section>`;
   };
-  ov.innerHTML=`<div class="alin-modal" onclick="event.stopPropagation()"><div class="alin-top"><div><span class="alin-kicker">TORNEO DE REGLA</span><h2>⚽ Alineación del partido</h2></div><button class="alin-close" onclick="ov.className=''" aria-label="Cerrar">✕</button></div><p class="hint">${escAttr(nm(p.l))} vs ${escAttr(nm(p.v))}. Elige solamente los cinco titulares; los demás jugadores de la plantilla aparecerán como suplentes automáticamente.</p>${team("l")}${team("v")}<div class="alin-actions"><button class="b" onclick="ov.className=''">Cancelar</button><button class="b y" onclick="guardarAlin('${id}')">Guardar alineaciones</button></div></div>`;
-  ov.className="on";
-  alinRefresh();
+  ov.innerHTML=`<div class="alin-modal" onclick="event.stopPropagation()"><div class="alin-top"><div><span class="alin-kicker">TORNEO DE REGLA · PLANILLA</span><h2>⚽ Alineación del partido</h2></div><button class="alin-close" onclick="ov.className=''" aria-label="Cerrar">✕</button></div><p class="hint">Selecciona los cinco titulares, el portero y el capitán de cada equipo. El capitán puede estar entre los suplentes.</p>${team("l")}${team("v")}<div class="alin-actions"><button class="b" onclick="ov.className=''">Cancelar</button><button class="b y" onclick="guardarAlin('${id}')">Guardar alineaciones</button></div></div>`;
+  ov.className="on";alinRefresh();
 }
 function escAttr(s){return String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;")}
 function alinRefresh(){
@@ -1345,17 +1363,21 @@ function alinRefresh(){
 }
 let alinCurrentId=null;
 function guardarAlin(id){
-  const u={};
+  const p=D.partidos[id],u={};if(!p)return;
   for(const side of ["l","v"]){
-    const p=D.partidos[id],roster=((D.equipos[p[side]]?.j)||[]).map(playerName);
+    const roster=((D.equipos[p[side]]?.j)||[]).map(playerName);
     const tit=[...document.querySelectorAll(`.alin-choice[data-side="${side}"]`)].map(x=>x.value).filter(Boolean);
+    const keeper=document.querySelector(`.alin-role-select[data-role="${side}"][data-kind="keeper"]`)?.value||"";
+    const captain=document.querySelector(`.alin-role-select[data-role="${side}"][data-kind="captain"]`)?.value||"";
     if(roster.length&&tit.length!==5){alert("Selecciona los cinco titulares de "+nm(p[side])+".");return}
     if(new Set(tit).size!==tit.length){alert("No puedes repetir un jugador en la alineación.");return}
-    const sup=roster.filter(n=>!tit.includes(n));
-    u[side==="l"?"alL":"alV"]=tit;
-    u[side==="l"?"suplL":"suplV"]=sup;
+    if(keeper&&!roster.includes(keeper)){alert("El portero debe pertenecer a la plantilla de "+nm(p[side])+".");return}
+    if(captain&&!roster.includes(captain)){alert("El capitán debe pertenecer a la plantilla de "+nm(p[side])+".");return}
+    if(keeper&&captain&&keeper===captain){/* Puede ser el mismo jugador: no se bloquea. */}
+    u[side==="l"?"alL":"alV"]=tit;u[side==="l"?"suplL":"suplV"]=roster.filter(n=>!tit.includes(n));
+    u[side==="l"?"porteroL":"porteroV"]=keeper;u[side==="l"?"capitanL":"capitanV"]=captain;
   }
-  W("PATCH","partidos/"+id,u).then(()=>{ov.className="";alert("Alineaciones guardadas correctamente.")});
+  W("PATCH","partidos/"+id,u).then(()=>{ov.className="";alert("Alineaciones guardadas correctamente.")}).catch(()=>alert("No se pudieron guardar las alineaciones. Revisa la conexión."));
 }
 function quitaEv(id){
   const p=D.partidos[id],E=[...(p.ev||[])];

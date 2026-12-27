@@ -1605,7 +1605,8 @@ async function reorganizarDescansos(){
   const lastPlayed={};
   primera.forEach(([,p])=>{lastPlayed[p.l]=0;lastPlayed[p.v]=0});
   let pendientes=restantes.slice(),dia=1,guard=0;
-  while(pendientes.length&&guard++<pendientes.length*4){
+  const limiteIteraciones=pendientes.length*4+10;
+  while(pendientes.length&&guard++<limiteIteraciones){
     const ocupados=new Set(),seleccion=[],ayer=dia===1?new Set(primera.flatMap(([,p])=>[p.l,p.v])):new Set(dias[dias.length-1].teams);
     // Prioriza a quienes llevan más tiempo esperando, sin repetir equipos en días consecutivos.
     const candidatos=pendientes.map(x=>({x,espera:Math.min(lastPlayed[x[1].l]??-999,lastPlayed[x[1].v]??-999),orden:x[1].o??1e9}));
